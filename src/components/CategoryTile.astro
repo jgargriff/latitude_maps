@@ -1,0 +1,79 @@
+---
+// A round category tile: photo in a circle with a thin bronze ring and a
+// spaced-out label underneath. On phones it becomes a compact row
+// (small circle on the left, label on the right) so the list stays short.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  name: string;
+  href: string;
+  image?: ImageMetadata;
+  alt?: string;
+  /** Where to center the photo inside the circle, e.g. "50% 40%" */
+  focus?: string;
+  comingSoon?: boolean;
+}
+
+const { name, href, image, alt = '', focus = '50% 50%', comingSoon = false } = Astro.props;
+const Tag = comingSoon ? 'div' : 'a';
+---
+
+<Tag
+  href={comingSoon ? undefined : href}
+  class:list={[
+    'group flex items-center gap-4 rounded-card py-2 sm:flex-col sm:gap-5 sm:py-0 sm:text-center',
+    !comingSoon && 'min-h-tap',
+  ]}
+>
+  <span
+    class="relative block aspect-square w-20 shrink-0 rounded-full border border-accent transition-colors duration-300 group-hover:border-ink sm:w-full sm:max-w-56"
+  >
+    <span class="absolute inset-1 overflow-hidden rounded-full bg-linen sm:inset-1.5">
+      {
+        image ? (
+          <Image
+            src={image}
+            alt={alt}
+            widths={[160, 320, 480]}
+            sizes="(min-width: 640px) 224px, 80px"
+            class:list={[
+              'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105',
+              comingSoon && 'opacity-60 grayscale',
+            ]}
+            style={`object-position: ${focus}`}
+          />
+        ) : (
+          <svg
+            viewBox="0 0 100 100"
+            class="h-full w-full text-accent/60"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="0.8"
+            aria-hidden="true"
+          >
+            <path d="M12 62c10-14 22-20 34-16s20 0 28-10 18-8 26-4" />
+            <path d="M6 72c12-12 26-16 40-12s24 2 32-6 16-8 22-6" />
+            <path d="M4 82c14-10 30-12 44-8s26 2 34-4 14-6 18-6" />
+            <path d="M22 50c8-10 18-14 26-12s14-2 20-8 12-6 18-4" />
+            <path d="M34 38c6-6 12-8 18-7s10-2 14-6" />
+            <path d="M46 28c4-3 8-4 11-3" />
+          </svg>
+        )
+      }
+    </span>
+  </span>
+
+  <span class="flex flex-1 flex-col gap-1 sm:flex-none">
+    <span class="eyebrow text-[0.8rem] text-ink sm:text-[0.82rem]">{name}</span>
+    {comingSoon && <span class="text-sm text-ink-soft">Coming soon</span>}
+  </span>
+
+  {
+    !comingSoon && (
+      <span aria-hidden="true" class="text-ink-soft sm:hidden">
+        →
+      </span>
+    )
+  }
+</Tag>

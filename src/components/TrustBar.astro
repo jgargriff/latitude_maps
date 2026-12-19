@@ -1,0 +1,64 @@
+---
+// Short row of reasons to buy, each with a small line icon.
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+
+const items = [
+  { icon: 'hand', title: 'Handmade in the USA', text: 'Printed and finished by hand' },
+  { icon: 'truck', title: 'Ships fast', text: 'Packed carefully and sent quickly' },
+  { icon: 'gift', title: 'Gift-ready', text: 'Arrives ready to give' },
+] as const;
+---
+
+<section aria-label="Why Latitude Maps" class:list={['border-y border-ink/10', className]}>
+  <ul class="mx-auto grid max-w-site gap-6 px-gutter py-8 sm:grid-cols-3 sm:gap-8 sm:px-8 sm:py-10">
+    {
+      items.map((item) => (
+        <li class="flex items-center gap-4 sm:flex-col sm:text-center">
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-accent text-ink">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-6 w-6"
+              aria-hidden="true"
+            >
+              {item.icon === 'hand' && (
+                <>
+                  <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11" />
+                  <path d="M11 10.5V4.5a1.5 1.5 0 0 1 3 0v6" />
+                  <path d="M14 10.5V6a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 6.5-6 6.5-2.6 0-4.2-1.3-5.4-3.2L4 13.6a1.5 1.5 0 0 1 2.4-1.7L8 14" />
+                </>
+              )}
+              {item.icon === 'truck' && (
+                <>
+                  <path d="M2.5 6.5h11v9h-11z" />
+                  <path d="M13.5 9.5h4l3 3v3h-7" />
+                  <circle cx="6.5" cy="17.5" r="1.7" />
+                  <circle cx="17" cy="17.5" r="1.7" />
+                </>
+              )}
+              {item.icon === 'gift' && (
+                <>
+                  <rect x="3.5" y="8.5" width="17" height="4" rx="0.5" />
+                  <path d="M5 12.5v8h14v-8M12 8.5v12" />
+                  <path d="M12 8.5C10.5 5 7 4.5 7 6.8 7 8.5 12 8.5 12 8.5ZM12 8.5c1.5-3.5 5-4 5-1.7 0 1.7-5 1.7-5 1.7Z" />
+                </>
+              )}
+            </svg>
+          </span>
+          <span class="flex flex-col gap-0.5">
+            <span class="font-serif text-lg text-ink">{item.title}</span>
+            <span class="text-sm text-ink-soft">{item.text}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
