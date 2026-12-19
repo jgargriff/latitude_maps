@@ -23,7 +23,14 @@ npm run build      # checks for errors and builds the final site
 | Reusable pieces (Button, ProductCard, CategoryTile…) | `src/components/` |
 | Product photos | `src/assets/products/` |
 | Photo alt text, categories, placeholder products | `src/data/` |
+| Sanity schemas (what fields products have) and Studio setup | `sanity/`, `sanity.config.ts` |
 | Images and files served as-is | `public/` |
+
+## Editing products (Sanity Studio)
+
+Products, categories and bundles are edited in Sanity Studio at **/studio** (for example `http://localhost:4321/studio` while running locally). Log in with your Sanity account. The first time, open the **Get started** tab and press **Create starter catalog**.
+
+Importing from Shopify later: see the instructions at the top of `scripts/import-shopify.mjs`.
 
 ## Secret keys
 

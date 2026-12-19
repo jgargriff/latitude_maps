@@ -34,6 +34,14 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - Logo: `src/components/Logo.astro` (globe redrawn as SVG from `docs/brand/Logo1.png`).
 - Photos: `src/assets/products/`, with alt text in `src/data/photos.ts`. Always render with Astro `<Image>`/`<Picture>`.
 
+## Sanity (built)
+- Project `mkalbu2u`, dataset `production`. Studio embedded at /studio via @sanity/astro (static output, hash routing: URLs look like /studio#/structure).
+- Schemas in `sanity/schemaTypes/` (product, category, bundle, blockContent). Studio menu in `sanity/structure.ts`.
+- Document IDs are stable: `category-us-states`, `product-colorado`, etc. Slugs match old Shopify handles (e.g. `colorado-3d-printed-topographic-map`) so /products/<slug> keeps old links working.
+- Starter catalog is created from the Studio's "Get started" tab (`sanity/tools/StarterCatalogTool.tsx`, data in `sanity/seed/starterCatalog.ts`) using the owner's login, not a token.
+- `scripts/import-shopify.mjs` fills descriptions/photos/options from a Shopify CSV. Dry run by default; `--write` saves drafts. Uses SANITY_API_WRITE_TOKEN from local .env only.
+- Shopify also has Vietnam and UK maps that weren't added (owner's list didn't include them).
+
 ## Ideas saved for later (from owner's inspiration screenshots)
 - Dropdown menus from the header (e.g. Shop by Region / Shop by Type); expandable sections in the mobile menu.
 - Homepage cards with short silent looping product videos (muted, autoplay, still photo until videos exist).
