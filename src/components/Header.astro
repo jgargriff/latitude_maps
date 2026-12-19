@@ -1,8 +1,9 @@
 ---
 import { mainNav } from '../config/site';
 import Logo from './Logo.astro';
+import { cleanPath } from '../lib/site';
 
-const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const currentPath = cleanPath(Astro.url.pathname);
 const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
 
 // The cart isn't built yet; this number will come from the cart later.
