@@ -1,0 +1,389 @@
+{
+ "_note": "Sample data for testing without internet (SANITY_FIXTURES=1). First 3 products are copies of real published products; anything named SAMPLE is test-only.",
+ "categories": [
+  {
+   "_id": "category-us-states",
+   "_updatedAt": "2026-12-19T22:05:34Z",
+   "name": "US States",
+   "slug": "us-states",
+   "sortOrder": 10,
+   "comingSoon": false,
+   "description": "Every state's mountains, valleys and rivers, raised in relief."
+  },
+  {
+   "_id": "category-countries",
+   "_updatedAt": "2026-12-19T22:05:34Z",
+   "name": "Countries",
+   "slug": "countries",
+   "sortOrder": 20,
+   "comingSoon": false,
+   "description": null
+  },
+  {
+   "_id": "category-national-parks",
+   "_updatedAt": "2026-12-19T22:05:34Z",
+   "name": "National Parks",
+   "slug": "national-parks",
+   "sortOrder": 30,
+   "comingSoon": false,
+   "description": null
+  },
+  {
+   "_id": "category-peaks-trails",
+   "_updatedAt": "2026-12-19T22:05:34Z",
+   "name": "Peaks & Trails",
+   "slug": "peaks-trails",
+   "sortOrder": 40,
+   "comingSoon": false,
+   "description": null
+  },
+  {
+   "_id": "category-cities",
+   "_updatedAt": "2026-12-19T22:05:34Z",
+   "name": "Cities",
+   "slug": "cities",
+   "sortOrder": 50,
+   "comingSoon": true,
+   "description": null
+  },
+  {
+   "_id": "category-gifts",
+   "_updatedAt": "2026-12-19T22:05:34Z",
+   "name": "Gifts",
+   "slug": "gifts",
+   "sortOrder": 60,
+   "comingSoon": false,
+   "description": null
+  }
+ ],
+ "products": [
+  {
+   "_type": "product",
+   "_createdAt": "2026-12-19T22:05:34Z",
+   "_updatedAt": "2026-12-19T22:47:40Z",
+   "inStock": true,
+   "featured": true,
+   "compareAtPrice": null,
+   "variants": null,
+   "dimensions": null,
+   "_id": "product-colorado",
+   "name": "Colorado",
+   "slug": "colorado-3d-printed-topographic-map",
+   "category": {
+    "_id": "category-us-states",
+    "name": "US States",
+    "slug": "us-states"
+   },
+   "price": 80,
+   "sortOrder": 20,
+   "photos": [
+    {
+     "_key": "a",
+     "alt": "Topographic Map of Colorado",
+     "asset": {
+      "_ref": "image-bfba6b84c510b2bb6a93689ce71321b0538b26b6-1086x994-png"
+     }
+    }
+   ],
+   "shortDescription": "Topographic Map of Colorado",
+   "description": [
+    {
+     "_key": "k1",
+     "_type": "block",
+     "children": [
+      {
+       "_key": "s1",
+       "_type": "span",
+       "marks": [],
+       "text": "From Vale, to Rocky Mountain National Park, Steamboat Springs to Mesa Verde. Explore the peaks and valleys of Colorado in this unique display."
+      }
+     ],
+     "markDefs": [],
+     "style": "normal"
+    }
+   ],
+   "materials": "PLA plastic"
+  },
+  {
+   "_type": "product",
+   "_createdAt": "2026-12-19T22:05:34Z",
+   "_updatedAt": "2026-12-19T22:47:40Z",
+   "inStock": true,
+   "featured": true,
+   "compareAtPrice": null,
+   "variants": null,
+   "dimensions": null,
+   "_id": "product-france",
+   "name": "France",
+   "slug": "france-3d-printed-topographic-map",
+   "category": {
+    "_id": "category-countries",
+    "name": "Countries",
+    "slug": "countries"
+   },
+   "price": 95,
+   "sortOrder": 50,
+   "photos": [
+    {
+     "_key": "a",
+     "alt": "Blue relief map of France.",
+     "asset": {
+      "_ref": "image-a334de45ea674fb8587e2067c97ddd98a8d12eb0-1670x1204-png"
+     }
+    }
+   ],
+   "shortDescription": "Topographic Map of France",
+   "description": [
+    {
+     "_key": "k1",
+     "_type": "block",
+     "children": [
+      {
+       "_key": "s1",
+       "_type": "span",
+       "marks": [],
+       "text": "From the Vosges, to the Massif Central, from the Pyrenees, to the Alps. Explore the contours of France in this one of a kind display."
+      }
+     ],
+     "markDefs": [],
+     "style": "normal"
+    }
+   ],
+   "materials": "PLA plastic"
+  },
+  {
+   "_type": "product",
+   "_createdAt": "2026-12-19T22:05:34Z",
+   "_updatedAt": "2026-12-19T22:47:40Z",
+   "inStock": true,
+   "featured": false,
+   "compareAtPrice": null,
+   "variants": null,
+   "dimensions": null,
+   "_id": "product-glacier-national-park",
+   "name": "Glacier National Park",
+   "slug": "glacier-national-park-3d-printed-topographic-map",
+   "category": {
+    "_id": "category-national-parks",
+    "name": "National Parks",
+    "slug": "national-parks"
+   },
+   "price": 95,
+   "sortOrder": 90,
+   "photos": [
+    {
+     "_key": "a",
+     "alt": "Topographic Map of Glacier National Park",
+     "asset": {
+      "_ref": "image-92db1fe3b392f6a1e8d17bfd2481e724f0fa2352-756x1204-png"
+     }
+    }
+   ],
+   "shortDescription": "Topographic Map of Glacier National Park.",
+   "description": [
+    {
+     "_key": "k1",
+     "_type": "block",
+     "children": [
+      {
+       "_key": "s1",
+       "_type": "span",
+       "marks": [],
+       "text": "From the Going to the Sun Road, to Logan Pass. from Many Glacier, to Lake McDonald. Explore the elevations of Glacier National Park in this gorgeous display."
+      }
+     ],
+     "markDefs": [],
+     "style": "normal"
+    }
+   ],
+   "materials": "PLA Plastic"
+  },
+  {
+   "_type": "product",
+   "_createdAt": "2026-12-20T10:00:00Z",
+   "_updatedAt": "2026-12-19T22:47:40Z",
+   "inStock": true,
+   "featured": false,
+   "compareAtPrice": 95,
+   "variants": [
+    {
+     "_key": "v1",
+     "name": "Small (12 in)",
+     "price": 80,
+     "inStock": true
+    },
+    {
+     "_key": "v2",
+     "name": "Large (18 in)",
+     "price": 120,
+     "inStock": true
+    },
+    {
+     "_key": "v3",
+     "name": "XL (24 in)",
+     "price": 150,
+     "inStock": false
+    }
+   ],
+   "dimensions": "12 \u00d7 9 in",
+   "_id": "sample-variants",
+   "name": "SAMPLE Oregon (test only)",
+   "slug": "sample-oregon-test",
+   "category": {
+    "_id": "category-us-states",
+    "name": "US States",
+    "slug": "us-states"
+   },
+   "price": 80,
+   "sortOrder": 30,
+   "photos": [
+    {
+     "_key": "a",
+     "alt": "Sample photo one",
+     "asset": {
+      "_ref": "image-bfba6b84c510b2bb6a93689ce71321b0538b26b6-1086x994-png"
+     }
+    },
+    {
+     "_key": "b",
+     "alt": "Sample photo two",
+     "asset": {
+      "_ref": "image-92db1fe3b392f6a1e8d17bfd2481e724f0fa2352-756x1204-png"
+     }
+    }
+   ],
+   "shortDescription": "Test product with sizes, a sale price and two photos.",
+   "description": [
+    {
+     "_key": "k1",
+     "_type": "block",
+     "children": [
+      {
+       "_key": "s1",
+       "_type": "span",
+       "marks": [],
+       "text": "Test-only product."
+      }
+     ],
+     "markDefs": [],
+     "style": "normal"
+    }
+   ],
+   "materials": "PLA plastic"
+  },
+  {
+   "_type": "product",
+   "_createdAt": "2026-12-19T22:05:34Z",
+   "_updatedAt": "2026-12-19T22:47:40Z",
+   "inStock": true,
+   "featured": false,
+   "compareAtPrice": null,
+   "variants": null,
+   "dimensions": null,
+   "_id": "sample-nophoto",
+   "name": "SAMPLE Magnet (test only)",
+   "slug": "sample-magnet-test",
+   "category": {
+    "_id": "category-gifts",
+    "name": "Gifts",
+    "slug": "gifts"
+   },
+   "price": 10,
+   "sortOrder": 10,
+   "photos": null,
+   "shortDescription": null,
+   "description": null,
+   "materials": null
+  }
+ ],
+ "bundles": [
+  {
+   "_id": "sample-bundle",
+   "_type": "bundle",
+   "_createdAt": "2026-12-20T10:00:00Z",
+   "name": "SAMPLE Mountain Trio (test only)",
+   "slug": "sample-bundle-test",
+   "price": 240,
+   "inStock": true,
+   "sortOrder": 10,
+   "photos": [
+    {
+     "_key": "a",
+     "alt": "Sample bundle photo",
+     "asset": {
+      "_ref": "image-a334de45ea674fb8587e2067c97ddd98a8d12eb0-1670x1204-png"
+     }
+    }
+   ],
+   "description": [
+    {
+     "_key": "k1",
+     "_type": "block",
+     "children": [
+      {
+       "_key": "s1",
+       "_type": "span",
+       "marks": [],
+       "text": "Test-only bundle."
+      }
+     ],
+     "markDefs": [],
+     "style": "normal"
+    }
+   ],
+   "products": [
+    {
+     "_id": "product-colorado",
+     "name": "Colorado",
+     "slug": "colorado-3d-printed-topographic-map",
+     "price": 80,
+     "inStock": true,
+     "photos": [
+      {
+       "_key": "a",
+       "alt": "Topographic Map of Colorado",
+       "asset": {
+        "_ref": "image-bfba6b84c510b2bb6a93689ce71321b0538b26b6-1086x994-png"
+       }
+      }
+     ],
+     "variants": null
+    },
+    {
+     "_id": "product-france",
+     "name": "France",
+     "slug": "france-3d-printed-topographic-map",
+     "price": 95,
+     "inStock": true,
+     "photos": [
+      {
+       "_key": "a",
+       "alt": "Blue relief map of France.",
+       "asset": {
+        "_ref": "image-a334de45ea674fb8587e2067c97ddd98a8d12eb0-1670x1204-png"
+       }
+      }
+     ],
+     "variants": null
+    },
+    {
+     "_id": "product-glacier-national-park",
+     "name": "Glacier National Park",
+     "slug": "glacier-national-park-3d-printed-topographic-map",
+     "price": 95,
+     "inStock": true,
+     "photos": [
+      {
+       "_key": "a",
+       "alt": "Topographic Map of Glacier National Park",
+       "asset": {
+        "_ref": "image-92db1fe3b392f6a1e8d17bfd2481e724f0fa2352-756x1204-png"
+       }
+      }
+     ],
+     "variants": null
+    }
+   ]
+  }
+ ]
+}

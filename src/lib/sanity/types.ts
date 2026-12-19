@@ -1,0 +1,90 @@
+// The shapes of the data the site reads from Sanity.
+// Matches the schemas in sanity/schemaTypes/.
+import type { PortableTextBlock } from '@portabletext/types';
+
+export interface SanityPhoto {
+  _key?: string;
+  alt?: string;
+  asset?: {
+    _ref?: string;
+    _id?: string;
+    metadata?: { lqip?: string; dimensions?: { width: number; height: number; aspectRatio: number } };
+  };
+  crop?: { top: number; bottom: number; left: number; right: number };
+  hotspot?: { x: number; y: number; height: number; width: number };
+}
+
+export interface CategoryRef {
+  _id: string;
+  name: string;
+  slug: string;
+}
+
+export interface Category extends CategoryRef {
+  description?: string;
+  heroImage?: SanityPhoto;
+  comingSoon?: boolean;
+  sortOrder?: number;
+  _updatedAt?: string;
+}
+
+export interface Variant {
+  _key: string;
+  name: string;
+  price: number;
+  compareAtPrice?: number;
+  inStock?: boolean;
+  sku?: string;
+}
+
+export interface Product {
+  _id: string;
+  _type: 'product';
+  _createdAt: string;
+  _updatedAt?: string;
+  name: string;
+  slug: string;
+  category?: CategoryRef | null;
+  price: number;
+  compareAtPrice?: number | null;
+  inStock?: boolean;
+  featured?: boolean;
+  sortOrder?: number;
+  photos?: SanityPhoto[] | null;
+  shortDescription?: string | null;
+  description?: PortableTextBlock[] | null;
+  dimensions?: string | null;
+  materials?: string | null;
+  variants?: Variant[] | null;
+}
+
+export interface BundleItem {
+  _id: string;
+  name: string;
+  slug: string;
+  price: number;
+  inStock?: boolean;
+  photos?: SanityPhoto[] | null;
+  variants?: Pick<Variant, 'price'>[] | null;
+}
+
+export interface Bundle {
+  _id: string;
+  _type: 'bundle';
+  _createdAt: string;
+  _updatedAt?: string;
+  name: string;
+  slug: string;
+  price: number;
+  inStock?: boolean;
+  photos?: SanityPhoto[] | null;
+  description?: PortableTextBlock[] | null;
+  products?: (BundleItem | null)[] | null;
+  sortOrder?: number;
+}
+
+export interface Catalog {
+  categories: Category[];
+  products: Product[];
+  bundles: Bundle[];
+}
