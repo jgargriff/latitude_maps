@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/inter';
+
+/*
+  Brand colors and fonts. Change them here and the whole site follows.
+  Use them in markup as Tailwind classes, e.g. bg-paper, text-ink, text-accent, font-serif.
+*/
+@theme {
+  --color-paper: #f7f3ec; /* light warm background */
+  --color-sand: #ece4d6; /* slightly darker panels and dividers */
+  --color-ink: #1f2420; /* main text */
+  --color-ink-soft: #4a5049; /* secondary text */
+  --color-accent: #8a4b2b; /* earthy rust: buttons and highlights */
+  --color-accent-dark: #6e3a20; /* button hover */
+
+  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
