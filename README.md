@@ -19,7 +19,10 @@ npm run build      # checks for errors and builds the final site
 | Pages (one file per page) | `src/pages/` |
 | Header, footer and other pieces | `src/components/` |
 | Menu items, social links, footer links | `src/config/site.ts` |
-| Brand colors and fonts | `src/styles/global.css` |
+| Brand colors, fonts and spacing | `src/styles/global.css` |
+| Reusable pieces (Button, ProductCard, CategoryTile…) | `src/components/` |
+| Product photos | `src/assets/products/` |
+| Photo alt text, categories, placeholder products | `src/data/` |
 | Images and files served as-is | `public/` |
 
 ## Secret keys

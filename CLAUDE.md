@@ -26,3 +26,15 @@ E-commerce site for Latitude Maps, a small business selling 3D printed topograph
 ## Catalog
 Categories: US States, Countries, National Parks, Peaks & Trails, Cities (coming), Gifts.
 Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as their own products.
+
+## Design system (built)
+- All colors, fonts and spacing live in `src/styles/global.css` (`@theme`). Use the tokens (bg-paper, text-ink, border-accent, text-accent-text, max-w-site, py-section, min-h-tap), not raw hex values.
+- Colors: paper #f5f1ea background, ink #2b2e30 text/buttons (logo charcoal), bronze accent #a3845a for rings and rules only; use accent-text #7d6038 for bronze text. Glacier #d9ebf3 (logo blue) only on charcoal.
+- Fonts: Newsreader (serif headings), Inter (body). Small uppercase labels use the `.eyebrow` class.
+- Logo: `src/components/Logo.astro` (globe redrawn as SVG from `docs/brand/Logo1.png`).
+- Photos: `src/assets/products/`, with alt text in `src/data/photos.ts`. Always render with Astro `<Image>`/`<Picture>`.
+
+## Ideas saved for later (from owner's inspiration screenshots)
+- Dropdown menus from the header (e.g. Shop by Region / Shop by Type); expandable sections in the mobile menu.
+- Homepage cards with short silent looping product videos (muted, autoplay, still photo until videos exist).
+- "Popular searches" row of text links above the category circles.
