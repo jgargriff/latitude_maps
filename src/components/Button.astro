@@ -1,0 +1,55 @@
+---
+// One button style for the whole site. Pass href to make it a link,
+// leave it out to make a real <button>.
+//   variant="primary"  charcoal button (default)
+//   variant="light"    off-white button, for use on photos or dark areas
+//   variant="outline"  outlined button for secondary actions
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  href?: string;
+  variant?: 'primary' | 'light' | 'outline';
+  size?: 'md' | 'lg';
+  type?: 'button' | 'submit';
+  class?: string;
+} & Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'type' | 'class'>;
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const variants = {
+  primary: 'bg-ink text-paper hover:bg-ink/85',
+  light: 'bg-paper text-ink hover:bg-white',
+  outline: 'border border-ink/40 text-ink hover:border-ink hover:bg-ink hover:text-paper',
+};
+
+const sizes = {
+  md: 'min-h-tap px-6 text-[15px]',
+  lg: 'min-h-12 px-8 text-base',
+};
+
+const classes = [
+  'inline-flex items-center justify-center gap-2 rounded-card font-medium tracking-wide transition-colors duration-200',
+  variants[variant],
+  sizes[size],
+  className,
+];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}

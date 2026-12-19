@@ -7,9 +7,11 @@ import { siteDescription, siteName } from '../config/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Hide the newsletter form in the footer (the homepage has its own). */
+  hideFooterNewsletter?: boolean;
 }
 
-const { title, description = siteDescription } = Astro.props;
+const { title, description = siteDescription, hideFooterNewsletter = false } = Astro.props;
 const pageTitle = title ? `${title} | ${siteName}` : `${siteName} | 3D Printed Topographic Maps`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -23,7 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#f7f3ec" />
+    <meta name="theme-color" content="#f5f1ea" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -41,6 +43,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer showNewsletter={!hideFooterNewsletter} />
   </body>
 </html>

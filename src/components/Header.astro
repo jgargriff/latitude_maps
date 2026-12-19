@@ -1,5 +1,6 @@
 ---
-import { mainNav, siteName } from '../config/site';
+import { mainNav } from '../config/site';
+import Logo from './Logo.astro';
 
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
@@ -8,21 +9,21 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
 const cartCount: number = 0;
 ---
 
-<header class="sticky top-0 z-40 border-b border-sand bg-paper/95 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-    <a href="/" class="font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-      {siteName}
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-paper/95 backdrop-blur">
+  <div class="mx-auto flex max-w-site items-center justify-between gap-4 px-gutter py-2.5 sm:px-8">
+    <a href="/" class="-ml-1 flex min-h-tap items-center rounded-card px-1" aria-label="Latitude Maps, home">
+      <Logo />
     </a>
 
-    <nav aria-label="Main" class="hidden md:block">
-      <ul class="flex items-center gap-7 text-[15px]">
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
         {
           mainNav.map((item) => (
             <li>
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
-                class="text-ink-soft underline-offset-4 hover:text-ink hover:underline aria-[current=page]:text-ink aria-[current=page]:underline"
+                class="inline-flex min-h-tap items-center px-3.5 text-[15px] text-ink-soft underline-offset-[6px] hover:text-ink hover:underline aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent"
               >
                 {item.label}
               </a>
@@ -32,18 +33,17 @@ const cartCount: number = 0;
       </ul>
     </nav>
 
-    <div class="flex items-center gap-1">
+    <div class="flex items-center">
       <a
         href="/cart"
-        class="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-sand"
+        class="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-linen"
         aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
       >
         <svg
-          xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.6"
+          stroke-width="1.5"
           stroke-linecap="round"
           stroke-linejoin="round"
           class="h-6 w-6"
@@ -54,7 +54,7 @@ const cartCount: number = 0;
         </svg>
         {
           cartCount > 0 && (
-            <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">
+            <span class="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 text-[11px] font-semibold text-paper">
               {cartCount}
             </span>
           )
@@ -64,17 +64,16 @@ const cartCount: number = 0;
       <button
         type="button"
         id="menu-toggle"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-sand md:hidden"
+        class="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-linen lg:hidden"
         aria-expanded="false"
         aria-controls="mobile-menu"
       >
         <span class="sr-only">Menu</span>
         <svg
-          xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.6"
+          stroke-width="1.5"
           stroke-linecap="round"
           class="h-6 w-6"
           aria-hidden="true"
@@ -86,17 +85,20 @@ const cartCount: number = 0;
     </div>
   </div>
 
-  <nav id="mobile-menu" aria-label="Main" class="hidden border-t border-sand md:hidden">
-    <ul class="mx-auto max-w-6xl px-4 py-2 sm:px-6">
+  <nav id="mobile-menu" aria-label="Main" class="hidden border-t border-ink/10 bg-paper lg:hidden">
+    <ul class="mx-auto max-w-site divide-y divide-ink/10 px-gutter pb-4 sm:px-8">
       {
         mainNav.map((item) => (
           <li>
             <a
               href={item.href}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
-              class="block py-3 text-lg text-ink aria-[current=page]:font-semibold"
+              class="flex min-h-14 items-center justify-between font-serif text-xl text-ink aria-[current=page]:text-accent-text"
             >
               {item.label}
+              <span aria-hidden="true" class="font-sans text-base text-ink-soft">
+                →
+              </span>
             </a>
           </li>
         ))
@@ -126,6 +128,11 @@ const cartCount: number = 0;
         setOpen(false);
         toggle.focus();
       }
+    });
+
+    // Close the menu if the window grows to desktop size while it's open.
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
     });
   }
 </script>

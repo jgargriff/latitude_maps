@@ -1,21 +1,44 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/newsreader';
 @import '@fontsource-variable/inter';
 
 /*
-  Brand colors and fonts. Change them here and the whole site follows.
-  Use them in markup as Tailwind classes, e.g. bg-paper, text-ink, text-accent, font-serif.
+  ─────────────────────────────────────────────────────────────
+  LATITUDE MAPS DESIGN SYSTEM
+  Every color, font and spacing value the site uses lives here.
+  Change a value here and the whole site follows.
+
+  Use them in markup as Tailwind classes, for example:
+    bg-paper  text-ink  text-accent-text  border-accent
+    font-serif  font-sans  max-w-site  py-section  gap-gutter
+  ─────────────────────────────────────────────────────────────
 */
 @theme {
-  --color-paper: #f7f3ec; /* light warm background */
-  --color-sand: #ece4d6; /* slightly darker panels and dividers */
-  --color-ink: #1f2420; /* main text */
-  --color-ink-soft: #4a5049; /* secondary text */
-  --color-accent: #8a4b2b; /* earthy rust: buttons and highlights */
-  --color-accent-dark: #6e3a20; /* button hover */
+  /* ── Colors ─────────────────────────────────────────────── */
+  --color-paper: #f5f1ea; /* page background: warm off-white */
+  --color-linen: #ebe4d8; /* panels, tiles, image placeholders */
+  --color-linen-dark: #ddd3c3; /* hover state for linen panels */
+  --color-ink: #2b2e30; /* text and main buttons (logo charcoal) */
+  --color-ink-soft: #5a5e60; /* secondary text */
+  --color-accent: #a3845a; /* earthy bronze: rings, rules, details (decorative only) */
+  --color-accent-text: #7d6038; /* bronze dark enough for small text and links */
+  --color-glacier: #d9ebf3; /* logo blue, used on charcoal (footer logo) */
+  --color-white: #ffffff;
 
-  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* ── Fonts ──────────────────────────────────────────────── */
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif; /* headings */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif; /* body */
+
+  /* ── Layout & spacing ───────────────────────────────────── */
+  --container-site: 76rem; /* max width of page content (max-w-site) */
+  --container-prose: 40rem; /* comfortable reading width (max-w-prose) */
+  --spacing-gutter: 1.25rem; /* side padding on phones (px-gutter) */
+  --spacing-section: 4.5rem; /* vertical space between homepage sections (py-section) */
+  --spacing-section-lg: 7rem; /* the same on large screens (lg:py-section-lg) */
+  --spacing-tap: 2.75rem; /* 44px: minimum size for anything you tap (min-h-tap) */
+
+  /* ── Shape ──────────────────────────────────────────────── */
+  --radius-card: 0.375rem;
 }
 
 @layer base {
@@ -31,12 +54,33 @@
   h3,
   h4 {
     font-family: var(--font-serif);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 450;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Small spaced-out uppercase label, e.g. above headings and under category circles */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
   }
 }

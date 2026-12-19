@@ -1,41 +1,80 @@
 ---
-// Placeholder newsletter form. It doesn't send anything yet: once a provider
-// (Kit, Beehiiv or Buttondown) is chosen, the form will post to a small
-// server endpoint that talks to that provider.
+// Newsletter signup form (looks only, for now). It doesn't send anything yet:
+// once a provider (Kit, Beehiiv or Buttondown) is chosen, the form will post to
+// a small server endpoint that talks to that provider.
+//   variant="section"  big centered block for the homepage
+//   variant="footer"   compact version for the dark footer
+import Button from './Button.astro';
+
+interface Props {
+  variant?: 'section' | 'footer';
+  id?: string;
+}
+
+const { variant = 'section', id = 'newsletter' } = Astro.props;
+const isFooter = variant === 'footer';
+const inputId = `${id}-email`;
+const headingId = `${id}-heading`;
 ---
 
-<div>
-  <h2 class="font-serif text-xl text-ink">Notes from the field</h2>
-  <p class="mt-2 max-w-sm text-sm text-ink-soft">
-    New maps, behind-the-scenes builds and the occasional sale. No spam.
+<div
+  class:list={['newsletter', isFooter ? '' : 'mx-auto max-w-xl text-center']}
+  role="region"
+  aria-labelledby={headingId}
+>
+  {!isFooter && <p class="eyebrow text-accent-text">Field notes</p>}
+  <h2
+    id={headingId}
+    class:list={[isFooter ? 'text-xl text-paper' : 'mt-2 text-3xl leading-tight text-ink sm:text-4xl']}
+  >
+    {isFooter ? 'Notes from the field' : 'New maps, first.'}
+  </h2>
+  <p class:list={['mt-3', isFooter ? 'max-w-sm text-sm text-paper/75' : 'text-base text-ink-soft sm:text-lg']}>
+    New maps, behind-the-scenes builds and the occasional sale. No spam, unsubscribe any time.
   </p>
-  <form class="newsletter-form mt-4 flex max-w-sm flex-col gap-2 sm:flex-row" novalidate>
-    <label for="newsletter-email" class="sr-only">Email address</label>
+
+  <form
+    class:list={['newsletter-form mt-5 flex flex-col gap-2 sm:flex-row', !isFooter && 'mx-auto max-w-md']}
+    novalidate
+  >
+    <label for={inputId} class="sr-only">Email address</label>
     <input
-      id="newsletter-email"
+      id={inputId}
       name="email"
       type="email"
       autocomplete="email"
       required
       placeholder="you@example.com"
-      class="min-h-11 flex-1 rounded-md border border-ink/20 bg-white px-3 text-base text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
+      class:list={[
+        'min-h-tap flex-1 rounded-card border px-4 text-base focus:outline-none',
+        isFooter
+          ? 'border-paper/25 bg-paper/5 text-paper placeholder:text-paper/50 focus:border-glacier'
+          : 'border-ink/20 bg-white text-ink placeholder:text-ink-soft/70 focus:border-ink',
+      ]}
     />
-    <button
-      type="submit"
-      class="min-h-11 rounded-md bg-accent px-5 font-medium text-white hover:bg-accent-dark"
-    >
-      Sign up
-    </button>
+    <Button type="submit" variant={isFooter ? 'light' : 'primary'}>Sign up</Button>
   </form>
-  <p class="newsletter-status mt-2 text-sm text-ink-soft" role="status" aria-live="polite"></p>
+  <p
+    class:list={['newsletter-status mt-3 min-h-5 text-sm', isFooter ? 'text-paper/75' : 'text-ink-soft']}
+    role="status"
+    aria-live="polite"
+  >
+  </p>
 </div>
 
 <script>
   document.querySelectorAll<HTMLFormElement>('.newsletter-form').forEach((form) => {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const status = form.parentElement?.querySelector('.newsletter-status');
-      if (status) status.textContent = 'Newsletter signup is coming soon. Thanks for your interest!';
+      const status = form.closest('.newsletter')?.querySelector('.newsletter-status');
+      const email = form.querySelector<HTMLInputElement>('input[type="email"]');
+      if (!status || !email) return;
+      if (!email.checkValidity()) {
+        status.textContent = 'Please enter a valid email address.';
+        email.focus();
+        return;
+      }
+      status.textContent = 'Thanks! Newsletter signup is coming soon.';
     });
   });
 </script>

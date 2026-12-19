@@ -1,70 +1,147 @@
 ---
+import { Image, Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-// Placeholder categories. These will come from Sanity later.
-const categories = [
-  { name: 'US States', href: '/shop' },
-  { name: 'Countries', href: '/shop' },
-  { name: 'National Parks', href: '/shop' },
-  { name: 'Peaks & Trails', href: '/shop' },
-  { name: 'Cities', href: '/shop', comingSoon: true },
-  { name: 'Gifts', href: '/shop' },
-];
-
-// TODO: replace with real selling points (e.g. your free-shipping threshold).
-const trustPoints = [
-  'Crafted layer by layer',
-  'Secure checkout with Apple Pay & Google Pay',
-  'Questions? We reply to every message',
-];
+import Button from '../components/Button.astro';
+import CategoryTile from '../components/CategoryTile.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
+import ProductCard from '../components/ProductCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import TrustBar from '../components/TrustBar.astro';
+import { categories } from '../data/categories';
+import { photos } from '../data/photos';
+import { bestSellers } from '../data/placeholder-products';
 ---
 
-<BaseLayout>
-  <!-- Hero: a big lifestyle photo will go here -->
-  <section class="bg-sand">
-    <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 md:py-36">
-      <p class="text-sm font-semibold uppercase tracking-widest text-accent">3D printed relief maps</p>
-      <h1 class="mt-3 max-w-2xl text-4xl leading-tight text-ink sm:text-6xl">
-        Feel the shape of the places you love.
-      </h1>
-      <p class="mt-5 max-w-xl text-lg text-ink-soft">
-        Topographic maps of US states, countries, national parks and peaks, crafted layer by layer.
-      </p>
-      <a
-        href="/shop"
-        class="mt-8 inline-flex min-h-12 items-center rounded-md bg-accent px-7 text-base font-medium text-white hover:bg-accent-dark"
+<BaseLayout hideFooterNewsletter>
+  <!-- 1. Hero: full-width photo, headline, button.
+       Phones: photo on top, text underneath (so the text doesn't cover the map).
+       Large screens: text sits on top of the photo. -->
+  <section class="relative isolate overflow-hidden bg-ink lg:flex lg:min-h-[46rem] lg:items-center">
+    <div class="relative aspect-[4/3] sm:aspect-[16/9] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
+      <Picture
+        src={photos.grandCanyon.src}
+        alt={photos.grandCanyon.alt}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1600, 2204]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="absolute inset-0 h-full w-full"
+        pictureAttributes={{ class: 'absolute inset-0' }}
+        style="object-fit: cover; object-position: 60% 45%;"
+      />
+      <!-- Darkens the photo where text meets it so the text stays readable -->
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent lg:bg-gradient-to-r lg:from-ink/85 lg:via-ink/35 lg:to-transparent"
+        aria-hidden="true"
       >
-        Shop maps
-      </a>
+      </div>
+    </div>
+
+    <div class="relative mx-auto -mt-10 w-full max-w-site px-gutter pb-12 sm:-mt-16 sm:px-8 sm:pb-16 lg:mt-0 lg:py-24">
+      <div class="max-w-xl">
+        <p class="eyebrow text-glacier">3D printed relief maps</p>
+        <h1 class="mt-3 text-[2.6rem] leading-[1.05] text-paper sm:text-6xl lg:text-7xl">
+          Feel the shape of the places you love.
+        </h1>
+        <p class="mt-5 max-w-md text-lg leading-relaxed text-paper/85">
+          Topographic maps of states, countries, national parks and peaks, made by hand one layer at a time.
+        </p>
+        <Button href="/shop" variant="light" size="lg" class="mt-8 w-full sm:w-auto">
+          Find your map
+          <span aria-hidden="true">→</span>
+        </Button>
+      </div>
     </div>
   </section>
 
-  <!-- Trust bar -->
-  <section aria-label="Why Latitude Maps" class="border-b border-sand">
-    <ul
-      class="mx-auto grid max-w-6xl gap-3 px-4 py-5 text-center text-sm text-ink-soft sm:grid-cols-3 sm:px-6"
-    >
-      {trustPoints.map((point) => <li>{point}</li>)}
-    </ul>
-  </section>
-
-  <!-- Category tiles: photos will be added later -->
-  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-    <h2 class="text-3xl text-ink">Shop by type</h2>
-    <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+  <!-- 2. Category tiles -->
+  <section class="mx-auto max-w-site px-gutter py-section sm:px-8 lg:py-section-lg" aria-labelledby="shop-by-type">
+    <SectionHeading id="shop-by-type" eyebrow="Shop by type" title="Where will it be?" align="center" />
+    <ul class="mt-10 grid grid-cols-1 divide-y divide-ink/10 sm:mt-14 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12 sm:divide-y-0 lg:grid-cols-6">
       {
         categories.map((category) => (
-          <li>
-            <a
-              href={category.href}
-              class="flex aspect-[4/3] flex-col justify-end rounded-lg bg-sand p-4 text-ink transition hover:bg-[#e3d8c5] sm:p-5"
-            >
-              <span class="font-serif text-lg sm:text-xl">{category.name}</span>
-              {category.comingSoon && <span class="text-xs text-ink-soft">Coming soon</span>}
-            </a>
+          <li class="py-1 sm:py-0">
+            <CategoryTile {...category} />
           </li>
         ))
       }
     </ul>
+  </section>
+
+  <!-- 3. Best sellers (placeholder products until Sanity is connected) -->
+  <section class="bg-linen/60" aria-labelledby="best-sellers">
+    <div class="mx-auto max-w-site px-gutter py-section sm:px-8 lg:py-section-lg">
+      <SectionHeading
+        id="best-sellers"
+        eyebrow="Customer favorites"
+        title="Best sellers"
+        link={{ label: 'Shop all maps', href: '/shop' }}
+      />
+      <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-10 sm:gap-x-6 lg:grid-cols-4">
+        {
+          bestSellers.map((product) => (
+            <li>
+              <ProductCard
+                name={product.name}
+                href={product.href}
+                priceFrom={product.priceFrom}
+                image={product.image.src}
+                alt={product.image.alt}
+                hoverImage={product.hoverImage?.src}
+                badge={product.badge}
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. "Made by hand" story -->
+  <section class="mx-auto max-w-site px-gutter py-section sm:px-8 lg:py-section-lg" aria-labelledby="made-by-hand">
+    <div class="grid items-center gap-10 md:grid-cols-2 lg:gap-20">
+      <div class="relative">
+        <Image
+          src={photos.glacier.src}
+          alt={photos.glacier.alt}
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          class="aspect-[4/5] w-full rounded-card object-cover"
+          style="object-position: 50% 35%;"
+        />
+        <span
+          class="absolute -bottom-4 -right-2 hidden h-28 w-28 rounded-full border border-accent md:block lg:-right-6"
+          aria-hidden="true"
+        >
+        </span>
+      </div>
+      <div class="max-w-lg">
+        <p class="eyebrow text-accent-text">Made by hand</p>
+        <h2 id="made-by-hand" class="mt-2 text-3xl leading-tight text-ink sm:text-4xl lg:text-5xl">
+          Real terrain you can run your fingers across.
+        </h2>
+        <div class="mt-5 space-y-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+          <p>
+            Every Latitude Maps piece starts as elevation data and becomes something you can hold. Each
+            mountain range, canyon and river valley is 3D printed layer by layer, then finished by hand in
+            our small workshop.
+          </p>
+          <p>
+            The result is a map that changes with the light through the day — and a reminder of the
+            places that matter to you.
+          </p>
+        </div>
+        <Button href="/about" variant="outline" class="mt-8">Our story</Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Trust bar -->
+  <TrustBar />
+
+  <!-- 6. Newsletter signup -->
+  <section class="px-gutter py-section sm:px-8 lg:py-section-lg">
+    <NewsletterSignup variant="section" id="home-newsletter" />
   </section>
 </BaseLayout>
