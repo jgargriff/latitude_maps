@@ -1,1 +1,27 @@
-# latitude_maps
+# Latitude Maps
+
+The website for Latitude Maps: 3D printed topographic relief maps. Built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com), hosted on Vercel.
+
+## Running it on your computer
+
+You need [Node.js](https://nodejs.org) version 22.23 or newer.
+
+```sh
+npm install        # once, to download the building blocks
+npm run dev        # starts the site at http://localhost:4321
+npm run build      # checks for errors and builds the final site
+```
+
+## Where things live
+
+| What | Where |
+| --- | --- |
+| Pages (one file per page) | `src/pages/` |
+| Header, footer and other pieces | `src/components/` |
+| Menu items, social links, footer links | `src/config/site.ts` |
+| Brand colors and fonts | `src/styles/global.css` |
+| Images and files served as-is | `public/` |
+
+## Secret keys
+
+Copy `.env.example` to `.env` and fill in the values. `.env` is never uploaded to GitHub. On Vercel, add the same names under Project → Settings → Environment Variables.
