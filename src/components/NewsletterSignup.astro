@@ -1,0 +1,41 @@
+---
+// Placeholder newsletter form. It doesn't send anything yet: once a provider
+// (Kit, Beehiiv or Buttondown) is chosen, the form will post to a small
+// server endpoint that talks to that provider.
+---
+
+<div>
+  <h2 class="font-serif text-xl text-ink">Notes from the field</h2>
+  <p class="mt-2 max-w-sm text-sm text-ink-soft">
+    New maps, behind-the-scenes builds and the occasional sale. No spam.
+  </p>
+  <form class="newsletter-form mt-4 flex max-w-sm flex-col gap-2 sm:flex-row" novalidate>
+    <label for="newsletter-email" class="sr-only">Email address</label>
+    <input
+      id="newsletter-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      placeholder="you@example.com"
+      class="min-h-11 flex-1 rounded-md border border-ink/20 bg-white px-3 text-base text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
+    />
+    <button
+      type="submit"
+      class="min-h-11 rounded-md bg-accent px-5 font-medium text-white hover:bg-accent-dark"
+    >
+      Sign up
+    </button>
+  </form>
+  <p class="newsletter-status mt-2 text-sm text-ink-soft" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.newsletter-form').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const status = form.parentElement?.querySelector('.newsletter-status');
+      if (status) status.textContent = 'Newsletter signup is coming soon. Thanks for your interest!';
+    });
+  });
+</script>

@@ -1,0 +1,24 @@
+---
+// A simple page body used while real content is being built.
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  title: string;
+  intro: string;
+  description?: string;
+}
+
+const { title, intro, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description ?? intro}>
+  <section class="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+    <h1 class="text-4xl text-ink sm:text-5xl">{title}</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-soft">{intro}</p>
+    <div class="mt-10 rounded-lg border border-dashed border-ink/20 bg-white/50 p-6 text-ink-soft">
+      <slot>
+        <p>This page is a placeholder. Content is coming soon.</p>
+      </slot>
+    </div>
+  </section>
+</BaseLayout>

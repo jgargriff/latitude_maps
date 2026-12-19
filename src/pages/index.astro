@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Placeholder categories. These will come from Sanity later.
+const categories = [
+  { name: 'US States', href: '/shop' },
+  { name: 'Countries', href: '/shop' },
+  { name: 'National Parks', href: '/shop' },
+  { name: 'Peaks & Trails', href: '/shop' },
+  { name: 'Cities', href: '/shop', comingSoon: true },
+  { name: 'Gifts', href: '/shop' },
+];
+
+// TODO: replace with real selling points (e.g. your free-shipping threshold).
+const trustPoints = [
+  'Crafted layer by layer',
+  'Secure checkout with Apple Pay & Google Pay',
+  'Questions? We reply to every message',
+];
+---
+
+<BaseLayout>
+  <!-- Hero: a big lifestyle photo will go here -->
+  <section class="bg-sand">
+    <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 md:py-36">
+      <p class="text-sm font-semibold uppercase tracking-widest text-accent">3D printed relief maps</p>
+      <h1 class="mt-3 max-w-2xl text-4xl leading-tight text-ink sm:text-6xl">
+        Feel the shape of the places you love.
+      </h1>
+      <p class="mt-5 max-w-xl text-lg text-ink-soft">
+        Topographic maps of US states, countries, national parks and peaks, crafted layer by layer.
+      </p>
+      <a
+        href="/shop"
+        class="mt-8 inline-flex min-h-12 items-center rounded-md bg-accent px-7 text-base font-medium text-white hover:bg-accent-dark"
+      >
+        Shop maps
+      </a>
+    </div>
+  </section>
+
+  <!-- Trust bar -->
+  <section aria-label="Why Latitude Maps" class="border-b border-sand">
+    <ul
+      class="mx-auto grid max-w-6xl gap-3 px-4 py-5 text-center text-sm text-ink-soft sm:grid-cols-3 sm:px-6"
+    >
+      {trustPoints.map((point) => <li>{point}</li>)}
+    </ul>
+  </section>
+
+  <!-- Category tiles: photos will be added later -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <h2 class="text-3xl text-ink">Shop by type</h2>
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+      {
+        categories.map((category) => (
+          <li>
+            <a
+              href={category.href}
+              class="flex aspect-[4/3] flex-col justify-end rounded-lg bg-sand p-4 text-ink transition hover:bg-[#e3d8c5] sm:p-5"
+            >
+              <span class="font-serif text-lg sm:text-xl">{category.name}</span>
+              {category.comingSoon && <span class="text-xs text-ink-soft">Coming soon</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
