@@ -42,6 +42,17 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - `scripts/import-shopify.mjs` fills descriptions/photos/options from a Shopify CSV. Dry run by default; `--write` saves drafts. Uses SANITY_API_WRITE_TOKEN from local .env only.
 - Shopify also has Vietnam and UK maps that weren't added (owner's list didn't include them).
 
+## Shop (built)
+- All catalog data comes from `getCatalog()` in `src/lib/sanity/catalog.ts`: one GROQ query per build, published perspective only. Build fails loudly if Sanity is unreachable (Vercel keeps the last good deploy).
+- Pages: /shop (client-side filter/sort/search), /shop/[category], /products/[slug] (products AND bundles share this, slugs must be unique).
+- Sanity photos render through `SanityImage.astro` using Sanity's image CDN (responsive srcset, auto WebP/AVIF, hotspot crops), not Astro's image service. Local brand photos in src/assets still use Astro `<Image>`.
+- Offline testing: `SANITY_FIXTURES=1 npm run build` uses `scripts/fixtures/catalog-sample.json` (3 real products + SAMPLE test items). Never used on Vercel.
+- Addresses have no trailing slash and no .html (`trailingSlash: 'never'`, `build.format: 'file'`, Vercel `cleanUrls`). Use `cleanPath()` from `src/lib/site.ts` when reading Astro.url.pathname.
+- Site URL: `PUBLIC_SITE_URL` env, else Vercel production URL. Pages are noindex and robots.txt disallows all unless the host is latitudemaps.com. On launch day set PUBLIC_SITE_URL=https://latitudemaps.com in Vercel.
+- SEO: titles/descriptions/OG images in BaseLayout props; Product + BreadcrumbList JSON-LD in `src/lib/seo.ts`; `/sitemap.xml` and `/robots.txt` are endpoints in src/pages.
+- Old Shopify paths (/collections/..., /pages/..., /policies/...) redirect in `vercel.json`.
+- Rebuild on publish: Sanity webhook → Vercel deploy hook (main branch).
+
 ## Ideas saved for later (from owner's inspiration screenshots)
 - Dropdown menus from the header (e.g. Shop by Region / Shop by Type); expandable sections in the mobile menu.
 - Homepage cards with short silent looping product videos (muted, autoplay, still photo until videos exist).

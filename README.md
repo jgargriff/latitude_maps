@@ -12,6 +12,8 @@ npm run dev        # starts the site at http://localhost:4321
 npm run build      # checks for errors and builds the final site
 ```
 
+No internet access to Sanity? `SANITY_FIXTURES=1 npm run build` builds with a saved sample of products instead.
+
 ## Where things live
 
 | What | Where |
