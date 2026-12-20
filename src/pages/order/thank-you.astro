@@ -1,0 +1,127 @@
+---
+// /order/thank-you?session_id=...: shown after paying. Looks up the order in
+// Stripe on the server, shows a summary and empties the cart.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import { formatPrice } from '../../lib/format';
+import { retrieveFullSession, summarizeSession } from '../../lib/server/orders';
+
+export const prerender = false;
+
+const sessionId = Astro.url.searchParams.get('session_id') ?? '';
+let summary: ReturnType<typeof summarizeSession> | undefined;
+
+if (/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+  try {
+    summary = summarizeSession(await retrieveFullSession(sessionId));
+  } catch (err) {
+    console.error('[thank-you] could not load session', err);
+  }
+}
+
+// Never cache: every order page is different.
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const address = summary?.shippingAddress;
+const totals = summary
+  ? [
+      { label: 'Subtotal', value: summary.subtotal },
+      ...(summary.discount ? [{ label: `Discount${summary.promoCode ? ` (${summary.promoCode})` : ''}`, value: -summary.discount }] : []),
+      { label: summary.shippingMethod ?? 'Shipping', value: summary.shipping, free: summary.shipping === 0 },
+      { label: 'Sales tax', value: summary.tax },
+    ]
+  : [];
+---
+
+<BaseLayout title="Thank you for your order" noindex>
+  <section class="mx-auto max-w-2xl px-gutter py-14 sm:px-8 sm:py-20">
+    {
+      summary ? (
+        <>
+          {summary.paid && <span data-order-paid hidden />}
+          <p class="eyebrow text-accent-text">Order {summary.orderNumber}</p>
+          <h1 class="mt-2 text-4xl leading-tight text-ink sm:text-5xl">
+            {summary.paid ? `Thank you${summary.firstName ? `, ${summary.firstName}` : ''}!` : 'Almost there'}
+          </h1>
+          <p class="mt-4 text-lg leading-relaxed text-ink-soft">
+            {summary.paid
+              ? 'Your order is in. We’ll start making your map and email you when it ships.'
+              : 'We’re waiting for your bank to confirm the payment. We’ll email you as soon as it does.'}
+            {summary.email && (
+              <>
+                {' '}A receipt is on its way to <span class="text-ink">{summary.email}</span>.
+              </>
+            )}
+          </p>
+
+          <div class="mt-10 rounded-card border border-ink/10 bg-white/60 p-5 sm:p-6">
+            <h2 class="text-2xl text-ink">Order summary</h2>
+            <ul class="mt-4 divide-y divide-ink/10">
+              {summary.items.map((item) => (
+                <li class="flex justify-between gap-4 py-3 text-[15px]">
+                  <span class="text-ink">
+                    {item.name}
+                    {item.quantity > 1 && <span class="text-ink-soft"> × {item.quantity}</span>}
+                  </span>
+                  <span class="shrink-0 text-ink">{formatPrice(item.lineTotal)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl class="mt-2 space-y-2 border-t border-ink/10 pt-4 text-[15px]">
+              {totals.map((row) => (
+                <div class="flex justify-between gap-4">
+                  <dt class="text-ink-soft">{row.label}</dt>
+                  <dd class="text-ink">{row.free ? 'Free' : row.value < 0 ? `−${formatPrice(-row.value)}` : formatPrice(row.value)}</dd>
+                </div>
+              ))}
+              <div class="flex justify-between gap-4 border-t border-ink/10 pt-3 text-lg font-medium">
+                <dt class="text-ink">Total</dt>
+                <dd class="text-ink">{formatPrice(summary.total)}</dd>
+              </div>
+            </dl>
+          </div>
+
+          {address && (
+            <div class="mt-6 text-[15px]">
+              <h2 class="eyebrow text-ink-soft">Shipping to</h2>
+              <p class="mt-2 leading-relaxed text-ink">
+                {address.name}
+                <br />
+                {address.line1}
+                {address.line2 && (
+                  <>
+                    <br />
+                    {address.line2}
+                  </>
+                )}
+                <br />
+                {address.city}, {address.state} {address.postalCode}
+              </p>
+            </div>
+          )}
+
+          <p class="mt-8 text-[15px] text-ink-soft">
+            Questions about your order? <a href="/contact" class="text-ink underline underline-offset-2">Get in touch</a> and
+            mention order {summary.orderNumber}.
+          </p>
+          <Button href="/shop" variant="outline" class="mt-8">Keep exploring</Button>
+        </>
+      ) : (
+        <>
+          <h1 class="text-4xl leading-tight text-ink sm:text-5xl">Thank you!</h1>
+          <p class="mt-4 text-lg leading-relaxed text-ink-soft">
+            If you’ve just placed an order, a receipt is on its way to your inbox. Can’t find it? Check your spam
+            folder, or <a href="/contact" class="text-ink underline underline-offset-2">get in touch</a>.
+          </p>
+          <Button href="/shop" variant="outline" class="mt-8">Back to the shop</Button>
+        </>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  // The order went through (the page marks this), so empty the cart.
+  import { clearCart } from '../../scripts/cart';
+  if (document.querySelector('[data-order-paid]')) clearCart();
+</script>
