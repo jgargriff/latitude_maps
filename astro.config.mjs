@@ -8,9 +8,20 @@ import sanity from '@sanity/astro';
 // Read .env (locally) or Vercel's environment variables.
 const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 
+// The site's public address, used for links in search results, link previews and
+// the sitemap. Set PUBLIC_SITE_URL=https://latitudemaps.com in Vercel on launch day.
+// Until then it uses the Vercel address, and pages ask Google not to index them.
+const siteUrl =
+  env.PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+  'https://latitude-maps.vercel.app';
+
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  site: 'https://latitudemaps.com',
+  site: siteUrl,
+  // Addresses without a slash at the end, like Shopify: /products/colorado-3d-printed-topographic-map
+  trailingSlash: 'never',
+  build: { format: 'file' },
   integrations: [
     sanity({
       // Not secret: these identify the Sanity project, like a street address.

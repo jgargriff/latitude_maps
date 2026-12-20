@@ -1,0 +1,150 @@
+---
+// /shop/<category>: one page per category, with its photo and description.
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import SanityImage from '../../components/SanityImage.astro';
+import Button from '../../components/Button.astro';
+import { byFeatured, getCatalog } from '../../lib/sanity/catalog';
+import { hasImage, socialImageUrl } from '../../lib/sanity/image';
+import { breadcrumbJsonLd } from '../../lib/seo';
+import type { Category } from '../../lib/sanity/types';
+
+export const getStaticPaths = (async () => {
+  const { categories } = await getCatalog();
+  return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const { categories, products } = await getCatalog();
+const items = products.filter((p) => p.category?._id === category._id).sort(byFeatured);
+const others = categories.filter((c) => c._id !== category._id && !c.comingSoon);
+const hero = hasImage(category.heroImage) ? category.heroImage : undefined;
+
+const description =
+  category.description ||
+  `Shop 3D printed topographic relief maps in ${category.name}. Each map is printed and finished by hand.`;
+const url = new URL(`/shop/${category.slug}`, Astro.site).href;
+---
+
+<BaseLayout
+  title={`${category.name} maps`}
+  description={description}
+  image={hero ? socialImageUrl(hero) : undefined}
+  imageAlt={hero?.alt}
+  jsonLd={breadcrumbJsonLd([
+    { name: 'Home', url: new URL('/', Astro.site).href },
+    { name: 'Shop', url: new URL('/shop', Astro.site).href },
+    { name: category.name, url },
+  ])}
+>
+  <!-- Category banner: photo if there is one, otherwise a soft contour pattern -->
+  <section class:list={['relative isolate overflow-hidden', hero ? 'bg-ink' : 'bg-linen']}>
+    {
+      hero ? (
+        <>
+          <SanityImage
+            photo={hero}
+            sizes="100vw"
+            widths={[640, 960, 1280, 1600, 2000]}
+            aspect={16 / 7}
+            loading="eager"
+            fetchpriority="high"
+            class="absolute inset-0 -z-20 h-full w-full"
+          />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/40 to-ink/10" aria-hidden="true" />
+        </>
+      ) : (
+        <svg
+          viewBox="0 0 400 200"
+          preserveAspectRatio="xMaxYMid slice"
+          class="absolute inset-0 -z-10 h-full w-full text-accent/30"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="0.8"
+          aria-hidden="true"
+        >
+          <path d="M160 190c40-40 80-56 120-44s70 0 96-26 50-26 70-14" />
+          <path d="M140 205c44-34 90-44 132-34s76-2 102-24 46-22 64-16" />
+          <path d="M190 170c32-30 66-38 96-30s54-6 74-26 40-18 56-10" />
+          <path d="M226 146c22-20 46-26 68-20s38-6 54-20 30-14 42-8" />
+          <path d="M262 124c14-12 30-14 44-12s24-6 34-14" />
+        </svg>
+      )
+    }
+    <div class:list={['mx-auto max-w-site px-gutter sm:px-8', hero ? 'pb-10 pt-40 sm:pb-14 sm:pt-56' : 'py-12 sm:py-16']}>
+      <nav aria-label="Breadcrumb" class:list={['text-sm', hero ? 'text-paper/80' : 'text-ink-soft']}>
+        <a href="/shop" class="inline-flex min-h-tap items-center hover:underline">Shop</a>
+        <span aria-hidden="true" class="mx-1.5">/</span>
+        <span aria-current="page">{category.name}</span>
+      </nav>
+      <h1 class:list={['text-4xl leading-tight sm:text-6xl', hero ? 'text-paper' : 'text-ink']}>{category.name}</h1>
+      {
+        (category.description || category.comingSoon) && (
+          <p class:list={['mt-3 max-w-xl text-lg leading-relaxed', hero ? 'text-paper/85' : 'text-ink-soft']}>
+            {category.description ?? 'Coming soon.'}
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-site px-gutter py-10 sm:px-8 sm:py-14">
+    {
+      items.length > 0 ? (
+        <>
+          <p class="mb-6 text-sm text-ink-soft">
+            {items.length} {items.length === 1 ? 'product' : 'products'}
+          </p>
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
+            {items.map((item, index) => (
+              <li>
+                <ProductCard
+                  item={item}
+                  badge={item.featured ? 'Best seller' : undefined}
+                  loading={index < 4 ? 'eager' : 'lazy'}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <div class="mx-auto max-w-md py-10 text-center">
+          <p class="font-serif text-2xl text-ink">
+            {category.comingSoon ? `${category.name} maps are coming soon.` : 'New maps are on their way.'}
+          </p>
+          <p class="mt-2 text-ink-soft">In the meantime, take a look at the rest of the shop.</p>
+          <Button href="/shop" class="mt-6">Shop all maps</Button>
+        </div>
+      )
+    }
+  </section>
+
+  {
+    others.length > 0 && (
+      <section class="border-t border-ink/10" aria-labelledby="more-categories">
+        <div class="mx-auto max-w-site px-gutter py-10 sm:px-8">
+          <h2 id="more-categories" class="eyebrow text-ink-soft">
+            More to explore
+          </h2>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {others.map((c) => (
+              <li>
+                <a
+                  href={`/shop/${c.slug}`}
+                  class="inline-flex min-h-tap items-center rounded-full border border-ink/15 px-4 text-[15px] text-ink hover:border-ink"
+                >
+                  {c.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

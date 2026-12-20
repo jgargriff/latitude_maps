@@ -4,10 +4,15 @@
 // (small circle on the left, label on the right) so the list stays short.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { hasImage, imageSrcSet, imageUrl } from '../lib/sanity/image';
+import type { SanityPhoto } from '../lib/sanity/types';
 
 interface Props {
   name: string;
   href: string;
+  /** Photo from Sanity (used first, if set). */
+  photo?: SanityPhoto;
+  /** Local photo used when Sanity has none. */
   image?: ImageMetadata;
   alt?: string;
   /** Where to center the photo inside the circle, e.g. "50% 40%" */
@@ -15,7 +20,8 @@ interface Props {
   comingSoon?: boolean;
 }
 
-const { name, href, image, alt = '', focus = '50% 50%', comingSoon = false } = Astro.props;
+const { name, href, photo, image, alt = '', focus = '50% 50%', comingSoon = false } = Astro.props;
+const sanityPhoto = hasImage(photo) ? photo : undefined;
 const Tag = comingSoon ? 'div' : 'a';
 ---
 
@@ -31,7 +37,22 @@ const Tag = comingSoon ? 'div' : 'a';
   >
     <span class="absolute inset-1 overflow-hidden rounded-full bg-linen sm:inset-1.5">
       {
-        image ? (
+        sanityPhoto ? (
+          <img
+            src={imageUrl(sanityPhoto, 320, 1)}
+            srcset={imageSrcSet(sanityPhoto, [160, 320, 480], 1)}
+            sizes="(min-width: 640px) 224px, 80px"
+            alt={sanityPhoto.alt ?? alt}
+            width="480"
+            height="480"
+            loading="lazy"
+            decoding="async"
+            class:list={[
+              'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105',
+              comingSoon && 'opacity-60 grayscale',
+            ]}
+          />
+        ) : image ? (
           <Image
             src={image}
             alt={alt}

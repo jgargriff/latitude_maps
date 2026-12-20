@@ -1,66 +1,78 @@
 ---
-// Product card: photo (swaps to a second photo on hover, if there is one),
-// name and "From $" price. The whole card is one link.
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+// Product (or bundle) card: photo (swaps to the second photo on hover, if there
+// is one), name and price. The whole card is one link.
+import { hasPriceRange, isAvailable, lowestPrice } from '../lib/sanity/catalog';
+import { hasImage } from '../lib/sanity/image';
+import type { Bundle, Product } from '../lib/sanity/types';
+import PriceTag from './PriceTag.astro';
+import SanityImage from './SanityImage.astro';
 
 interface Props {
-  name: string;
-  href: string;
-  /** Lowest price in US dollars, e.g. 45 → "From $45" */
-  priceFrom: number;
-  image: ImageMetadata;
-  alt: string;
-  hoverImage?: ImageMetadata;
-  /** Optional small label on the photo, e.g. "Best seller" */
+  item: Product | Bundle;
+  /** Small label on the photo, e.g. "Best seller". */
   badge?: string;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
 }
 
-const { name, href, priceFrom, image, alt, hoverImage, badge } = Astro.props;
+const {
+  item,
+  badge,
+  loading = 'lazy',
+  sizes = '(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw',
+} = Astro.props;
 
-const price = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: priceFrom % 1 === 0 ? 0 : 2,
-}).format(priceFrom);
-
-const sizes = '(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw';
+const isBundle = item._type === 'bundle';
+const price = isBundle ? item.price : lowestPrice(item);
+const compareAt = isBundle ? undefined : item.variants?.length ? undefined : item.compareAtPrice;
+const from = !isBundle && hasPriceRange(item);
+const available = isAvailable(item);
+const [first, second] = item.photos ?? [];
+const label = !available ? 'Sold out' : isBundle ? 'Bundle' : badge;
 const widths = [320, 480, 640, 800];
 ---
 
-<a href={href} class="group block">
+<a href={`/products/${item.slug}`} class="group block">
   <div class="relative aspect-[4/5] overflow-hidden rounded-card bg-linen">
-    <Image
-      src={image}
-      alt={alt}
+    <SanityImage
+      photo={first}
+      fallbackAlt={item.name}
+      aspect={4 / 5}
       widths={widths}
       sizes={sizes}
-      class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+      loading={loading}
+      class="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
     />
     {
-      hoverImage && (
+      hasImage(second) && (
         // Second photo is decorative (same product), so screen readers skip it.
-        <Image
-          src={hoverImage}
+        <SanityImage
+          photo={second}
           alt=""
+          aspect={4 / 5}
           widths={widths}
           sizes={sizes}
-          class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100"
+          class="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100"
         />
       )
     }
     {
-      badge && (
-        <span class="eyebrow absolute left-3 top-3 rounded-sm bg-paper/95 px-2.5 py-1.5 text-[0.65rem] text-ink">
-          {badge}
+      label && (
+        <span
+          class:list={[
+            'eyebrow absolute left-3 top-3 rounded-sm px-2.5 py-1.5 text-[0.65rem]',
+            available ? 'bg-paper/95 text-ink' : 'bg-ink text-paper',
+          ]}
+        >
+          {label}
         </span>
       )
     }
   </div>
   <div class="mt-3 flex flex-col gap-1">
     <h3 class="font-serif text-lg leading-snug text-ink underline-offset-4 group-hover:underline sm:text-xl">
-      {name}
+      {item.name}
     </h3>
-    <p class="text-[15px] text-ink-soft">From {price}</p>
+    <PriceTag price={price} compareAtPrice={compareAt} from={from} />
   </div>
 </a>

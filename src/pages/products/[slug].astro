@@ -1,0 +1,362 @@
+---
+// /products/<slug>: one page per product and per bundle.
+// Same web address pattern as the old Shopify store, so existing links keep working.
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ProductGallery from '../../components/ProductGallery.astro';
+import PriceTag from '../../components/PriceTag.astro';
+import SanityImage from '../../components/SanityImage.astro';
+import { shippingNote } from '../../config/site';
+import { formatPrice } from '../../lib/format';
+import { byFeatured, getCatalog, isAvailable, lowestPrice } from '../../lib/sanity/catalog';
+import { hasImage, socialImageUrl } from '../../lib/sanity/image';
+import { richTextToHtml, richTextToPlain, truncate } from '../../lib/sanity/portableText';
+import { breadcrumbJsonLd, productJsonLd } from '../../lib/seo';
+import type { Bundle, BundleItem, Product } from '../../lib/sanity/types';
+
+export const getStaticPaths = (async () => {
+  const { products, bundles } = await getCatalog();
+  return [...products, ...bundles].map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  item: Product | Bundle;
+}
+
+const { item } = Astro.props;
+const { products } = await getCatalog();
+const isBundle = item._type === 'bundle';
+const product = isBundle ? undefined : item;
+const bundle = isBundle ? item : undefined;
+
+// ── Options and price ──
+const variants = product?.variants ?? [];
+const firstAvailable = variants.find((v) => v.inStock !== false) ?? variants[0];
+const startPrice = firstAvailable?.price ?? item.price;
+const startCompare = firstAvailable ? firstAvailable.compareAtPrice : product?.compareAtPrice;
+const available = isAvailable(item);
+const savings = typeof startCompare === 'number' && startCompare > startPrice ? startCompare - startPrice : 0;
+
+// ── Bundle value ──
+const included = (bundle?.products ?? []).filter((p): p is BundleItem => Boolean(p));
+const separateTotal = included.reduce((sum, p) => sum + lowestPrice(p), 0);
+const bundleSavings = bundle && separateTotal > bundle.price ? separateTotal - bundle.price : 0;
+const bundleSavingsPct = bundleSavings ? Math.round((bundleSavings / separateTotal) * 100) : 0;
+
+// ── Text ──
+const descriptionHtml = richTextToHtml(item.description);
+const plainDescription = richTextToPlain(item.description);
+const metaDescription = truncate(
+  product?.shortDescription ||
+    plainDescription ||
+    `${item.name}: a 3D printed topographic relief map, printed and finished by hand. ${formatPrice(lowestPrice(item))}.`,
+);
+
+// ── You may also like: same category first, then other favorites ──
+const related = product
+  ? [
+      ...products.filter((p) => p._id !== product._id && p.category?._id === product.category?._id).sort(byFeatured),
+      ...products.filter((p) => p._id !== product._id && p.category?._id !== product.category?._id).sort(byFeatured),
+    ].slice(0, 4)
+  : products.filter((p) => !included.some((i) => i._id === p._id)).sort(byFeatured).slice(0, 4);
+
+// ── SEO ──
+const url = new URL(`/products/${item.slug}`, Astro.site).href;
+const firstPhoto = (item.photos ?? []).find(hasImage);
+const crumbs = [
+  { name: 'Home', url: new URL('/', Astro.site).href },
+  { name: 'Shop', url: new URL('/shop', Astro.site).href },
+  ...(product?.category
+    ? [{ name: product.category.name, url: new URL(`/shop/${product.category.slug}`, Astro.site).href }]
+    : []),
+  { name: item.name, url },
+];
+---
+
+<BaseLayout
+  title={isBundle ? `${item.name} bundle` : `${item.name} 3D printed topographic map`}
+  description={metaDescription}
+  type="product"
+  image={firstPhoto ? socialImageUrl(firstPhoto) : undefined}
+  imageAlt={firstPhoto?.alt}
+  jsonLd={[productJsonLd(item, url), breadcrumbJsonLd(crumbs)]}
+>
+  <div class="mx-auto max-w-site px-gutter pb-section pt-4 sm:px-8 sm:pt-6">
+    <nav aria-label="Breadcrumb" class="text-sm text-ink-soft">
+      <ol class="flex flex-wrap items-center">
+        <li><a href="/shop" class="inline-flex min-h-tap items-center hover:text-ink hover:underline">Shop</a></li>
+        {
+          product?.category && (
+            <li class="flex items-center">
+              <span aria-hidden="true" class="mx-2">/</span>
+              <a href={`/shop/${product.category.slug}`} class="inline-flex min-h-tap items-center hover:text-ink hover:underline">
+                {product.category.name}
+              </a>
+            </li>
+          )
+        }
+        {
+          isBundle && (
+            <li class="flex items-center">
+              <span aria-hidden="true" class="mx-2">/</span>
+              <a href="/shop?category=bundles" class="inline-flex min-h-tap items-center hover:text-ink hover:underline">
+                Bundles
+              </a>
+            </li>
+          )
+        }
+      </ol>
+    </nav>
+
+    <div class="mt-2 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      <ProductGallery photos={item.photos} name={item.name} />
+
+      <!-- Buy box -->
+      <div class="lg:sticky lg:top-24 lg:self-start">
+        {
+          product?.category && (
+            <a href={`/shop/${product.category.slug}`} class="eyebrow inline-flex min-h-tap items-center text-accent-text hover:underline">
+              {product.category.name}
+            </a>
+          )
+        }
+        {isBundle && <p class="eyebrow text-accent-text">Bundle</p>}
+        <h1 class="mt-2 text-4xl leading-tight text-ink sm:text-5xl">{item.name}</h1>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3" data-price-box>
+          <PriceTag price={startPrice} compareAtPrice={startCompare} size="lg" />
+          <span
+            data-savings
+            class:list={[
+              'rounded-sm bg-accent-text px-2 py-1 text-xs font-semibold uppercase tracking-wider text-white',
+              !savings && 'hidden',
+            ]}
+          >
+            Save <span data-savings-amount>{formatPrice(savings)}</span>
+          </span>
+          {
+            bundleSavings > 0 && (
+              <span class="rounded-sm bg-accent-text px-2 py-1 text-xs font-semibold uppercase tracking-wider text-white">
+                Save {bundleSavingsPct}%
+              </span>
+            )
+          }
+        </div>
+
+        {product?.shortDescription && <p class="mt-4 text-lg leading-relaxed text-ink-soft">{product.shortDescription}</p>}
+
+        {
+          bundle && included.length > 0 && (
+            <p class="mt-4 text-lg leading-relaxed text-ink-soft">
+              {included.length} maps together
+              {bundleSavings > 0 && (
+                <>
+                  : <span class="text-ink">{formatPrice(separateTotal)}</span> if bought separately, so you save{' '}
+                  <span class="text-ink">{formatPrice(bundleSavings)}</span>.
+                </>
+              )}
+            </p>
+          )
+        }
+
+        <form class="mt-6" data-buy-form data-product-id={item._id} data-product-name={item.name} onsubmit="return false">
+          {
+            variants.length > 0 && (
+              <fieldset class="mb-5">
+                <legend class="mb-2 text-sm font-medium text-ink">Choose an option</legend>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  {variants.map((v) => {
+                    const soldOut = item.inStock === false || v.inStock === false;
+                    return (
+                      <label
+                        class:list={[
+                          'flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-card border px-4 py-2 text-[15px] transition-colors',
+                          'border-ink/20 has-[:checked]:border-ink has-[:checked]:bg-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text',
+                          soldOut && 'cursor-not-allowed opacity-50',
+                        ]}
+                      >
+                        <span class="flex items-center gap-2.5">
+                          <input
+                            type="radio"
+                            name="variant"
+                            value={v._key}
+                            checked={v._key === firstAvailable?._key}
+                            disabled={soldOut}
+                            data-price={v.price}
+                            data-compare={v.compareAtPrice ?? ''}
+                            data-name={v.name}
+                            class="h-4 w-4 accent-ink"
+                          />
+                          <span class="text-ink">{v.name}</span>
+                        </span>
+                        <span class="text-ink-soft">{soldOut ? 'Sold out' : formatPrice(v.price)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )
+          }
+
+          <button
+            type="submit"
+            data-add-to-cart
+            disabled={!available}
+            class="flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-ink px-8 text-base font-medium tracking-wide text-paper transition-colors hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-ink/30"
+          >
+            {available ? 'Add to cart' : 'Sold out'}
+          </button>
+          <p class="mt-2 min-h-5 text-sm text-ink-soft" role="status" aria-live="polite" data-cart-status></p>
+        </form>
+
+        <div class="mt-4 flex gap-3 rounded-card border border-ink/10 bg-white/60 p-4 text-sm">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="mt-0.5 h-5 w-5 shrink-0 text-ink"
+            aria-hidden="true"
+          >
+            <path d="M2.5 6.5h11v9h-11z"></path><path d="M13.5 9.5h4l3 3v3h-7"></path>
+            <circle cx="6.5" cy="17.5" r="1.7"></circle><circle cx="17" cy="17.5" r="1.7"></circle>
+          </svg>
+          <p class="text-ink-soft">
+            <span class="font-medium text-ink">{shippingNote.title}.</span>{' '}
+            {shippingNote.text}{' '}
+            <a href={shippingNote.link.href} class="text-ink underline underline-offset-2 hover:decoration-accent">
+              {shippingNote.link.label}
+            </a>
+          </p>
+        </div>
+
+        <!-- Details -->
+        {
+          (product?.dimensions || product?.materials) && (
+            <dl class="mt-6 divide-y divide-ink/10 border-y border-ink/10 text-[15px]">
+              {product.dimensions && (
+                <div class="flex justify-between gap-4 py-3">
+                  <dt class="text-ink-soft">Size</dt>
+                  <dd class="text-right text-ink">{product.dimensions}</dd>
+                </div>
+              )}
+              {product.materials && (
+                <div class="flex justify-between gap-4 py-3">
+                  <dt class="text-ink-soft">Materials</dt>
+                  <dd class="text-right text-ink">{product.materials}</dd>
+                </div>
+              )}
+            </dl>
+          )
+        }
+
+        {
+          descriptionHtml && (
+            <div class="mt-8">
+              <h2 class="text-2xl text-ink">About this {isBundle ? 'bundle' : 'map'}</h2>
+              <div class="rich-text mt-3" set:html={descriptionHtml} />
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <!-- What's in the bundle -->
+    {
+      bundle && included.length > 0 && (
+        <section class="mt-section" aria-labelledby="bundle-includes">
+          <h2 id="bundle-includes" class="text-3xl text-ink">What's included</h2>
+          <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {included.map((p) => (
+              <li>
+                <a href={`/products/${p.slug}`} class="group flex items-center gap-4 rounded-card border border-ink/10 bg-white/60 p-3 hover:border-ink/40">
+                  <div class="h-20 w-20 shrink-0 overflow-hidden rounded-sm bg-linen">
+                    <SanityImage photo={p.photos?.[0]} fallbackAlt={p.name} aspect={1} widths={[160, 240]} sizes="80px" class="h-full w-full" placeholderLabel="" />
+                  </div>
+                  <div>
+                    <p class="font-serif text-lg text-ink group-hover:underline">{p.name}</p>
+                    <p class="text-sm text-ink-soft">{formatPrice(lowestPrice(p))} on its own</p>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {bundleSavings > 0 && (
+            <dl class="mt-6 max-w-md divide-y divide-ink/10 rounded-card border border-ink/10 bg-white/60 px-4 text-[15px]">
+              <div class="flex justify-between py-3">
+                <dt class="text-ink-soft">Bought separately</dt>
+                <dd class="text-ink-soft line-through">{formatPrice(separateTotal)}</dd>
+              </div>
+              <div class="flex justify-between py-3">
+                <dt class="text-ink">Bundle price</dt>
+                <dd class="text-ink">{formatPrice(bundle.price)}</dd>
+              </div>
+              <div class="flex justify-between py-3 font-medium">
+                <dt class="text-accent-text">You save</dt>
+                <dd class="text-accent-text">
+                  {formatPrice(bundleSavings)} ({bundleSavingsPct}%)
+                </dd>
+              </div>
+            </dl>
+          )}
+        </section>
+      )
+    }
+
+    <!-- You may also like -->
+    {
+      related.length > 0 && (
+        <section class="mt-section border-t border-ink/10 pt-12" aria-labelledby="related">
+          <h2 id="related" class="text-3xl text-ink">You may also like</h2>
+          <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+            {related.map((p) => (
+              <li>
+                <ProductCard item={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import { formatPrice } from '../../lib/format';
+
+  document.querySelectorAll<HTMLFormElement>('[data-buy-form]').forEach((form) => {
+    const priceBox = document.querySelector<HTMLElement>('[data-price-box]');
+    const priceEl = priceBox?.querySelector<HTMLElement>('[data-price]');
+    const compareEl = priceBox?.querySelector('s');
+    const compareText = priceBox?.querySelector<HTMLElement>('[data-compare]');
+    const savingsEl = priceBox?.querySelector<HTMLElement>('[data-savings]');
+    const savingsAmount = priceBox?.querySelector<HTMLElement>('[data-savings-amount]');
+    const status = form.querySelector<HTMLElement>('[data-cart-status]');
+
+    // Update the price when a different option is picked.
+    form.querySelectorAll<HTMLInputElement>('input[name="variant"]').forEach((radio) =>
+      radio.addEventListener('change', () => {
+        const price = Number(radio.dataset.price);
+        const compare = Number(radio.dataset.compare) || 0;
+        if (priceEl) priceEl.textContent = formatPrice(price);
+        if (compareEl) compareEl.hidden = !(compare > price);
+        if (compareText) compareText.textContent = compare > price ? formatPrice(compare) : '';
+        if (savingsEl && savingsAmount) {
+          savingsEl.classList.toggle('hidden', !(compare > price));
+          savingsAmount.textContent = formatPrice(Math.max(0, compare - price));
+        }
+        if (status) status.textContent = '';
+      }),
+    );
+
+    // Placeholder until the cart is built.
+    form.addEventListener('submit', () => {
+      const picked = form.querySelector<HTMLInputElement>('input[name="variant"]:checked');
+      const what = picked ? `${form.dataset.productName} (${picked.dataset.name})` : form.dataset.productName;
+      if (status) status.textContent = `The cart is coming soon. This button will add ${what} to your cart.`;
+    });
+  });
+</script>

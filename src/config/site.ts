@@ -13,6 +13,18 @@ export const mainNav = [
   { label: 'About', href: '/about' },
 ] as const;
 
+// Quick-search buttons under the search box on the Shop page.
+// Each one fills the search box with that word. Change freely.
+export const popularSearches = ['Tennessee', 'Smoky Mountains', 'Colorado', 'National Parks', 'Magnets'];
+
+// Shown on every product page under the Add to cart button.
+// TODO: add your real handling time once you've decided it, e.g. "Ships in 3–5 business days".
+export const shippingNote = {
+  title: 'Made to order',
+  text: 'Each map is printed and finished by hand in the USA.',
+  link: { label: 'Shipping & returns', href: '/shipping-returns' },
+};
+
 // TODO: replace with the real Latitude Maps profile addresses.
 export const socialLinks = [
   { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },

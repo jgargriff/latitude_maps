@@ -1,0 +1,42 @@
+---
+// Shown wherever a product or category doesn't have a photo yet:
+// soft contour lines, the globe mark and a small label.
+interface Props {
+  class?: string;
+  label?: string;
+}
+
+const { class: className = '', label = 'Photo coming soon' } = Astro.props;
+---
+
+<div
+  class:list={['relative flex flex-col items-center justify-center gap-3 overflow-hidden bg-linen', className]}
+  role="img"
+  aria-label={label}
+>
+  <svg
+    viewBox="0 0 200 200"
+    preserveAspectRatio="xMidYMid slice"
+    class="absolute inset-0 h-full w-full text-accent/35"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="0.8"
+    aria-hidden="true"
+  >
+    <path d="M-10 150c30-30 60-40 90-30s50 0 70-20 40-20 60-10" />
+    <path d="M-10 165c30-24 64-32 96-24s56-2 76-18 36-16 48-12" />
+    <path d="M-10 180c34-20 68-24 100-18s58-2 78-14 30-12 42-10" />
+    <path d="M10 128c24-24 50-30 72-24s40-4 56-20 30-14 44-8" />
+    <path d="M36 106c18-16 36-20 52-16s28-4 40-14 22-10 32-6" />
+    <path d="M62 86c12-10 24-12 34-10s18-4 26-10" />
+    <path d="M84 68c8-6 15-7 21-6" />
+  </svg>
+  <svg viewBox="0 0 48 48" class="relative h-10 w-10 opacity-40" aria-hidden="true">
+    <circle cx="24" cy="24" r="22" fill="var(--color-ink)"></circle>
+    <g fill="none" stroke="var(--color-linen)" stroke-width="3.4" stroke-linecap="round">
+      <path d="M17 3 Q13.5 24 17 45"></path><path d="M31 3 Q34.5 24 31 45"></path>
+      <path d="M3 17 Q24 13.5 45 17"></path><path d="M3 31 Q24 34.5 45 31"></path>
+    </g>
+  </svg>
+  <span class="eyebrow relative text-[0.65rem] text-ink-soft">{label}</span>
+</div>

@@ -1,0 +1,66 @@
+---
+// A photo from Sanity, served in the right size for each screen.
+// Pass `aspect` (width / height) to crop to a shape, e.g. 4/5 for cards.
+// Shows a tidy placeholder if the photo is missing.
+import { hasImage, imageSrcSet, imageUrl, naturalAspect } from '../lib/sanity/image';
+import type { SanityPhoto } from '../lib/sanity/types';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+interface Props {
+  photo?: SanityPhoto | null;
+  /** Override the photo's own alt text. Use "" for decorative copies. */
+  alt?: string;
+  /** Fallback alt text when the photo has none. */
+  fallbackAlt?: string;
+  widths?: number[];
+  sizes: string;
+  aspect?: number;
+  fit?: 'cover' | 'contain';
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  placeholderLabel?: string;
+}
+
+const {
+  photo,
+  alt,
+  fallbackAlt = '',
+  widths = [320, 480, 640, 800, 1024, 1280],
+  sizes,
+  aspect,
+  fit = 'cover',
+  loading = 'lazy',
+  fetchpriority,
+  class: className = '',
+  placeholderLabel,
+} = Astro.props;
+
+const ok = hasImage(photo);
+const shape = aspect ?? (ok ? naturalAspect(photo) : undefined) ?? 1;
+const largest = widths[widths.length - 1];
+// With "contain", keep the whole photo (no crop) and let the box show around it.
+const cropAspect = fit === 'cover' ? aspect : undefined;
+---
+
+{
+  ok ? (
+    <img
+      src={imageUrl(photo, Math.min(800, largest), cropAspect)}
+      srcset={imageSrcSet(photo, widths, cropAspect)}
+      sizes={sizes}
+      alt={alt ?? photo.alt ?? fallbackAlt}
+      width={largest}
+      height={Math.round(largest / shape)}
+      loading={loading}
+      decoding="async"
+      fetchpriority={fetchpriority}
+      class:list={[fit === 'cover' ? 'object-cover' : 'object-contain', className]}
+      style={photo.asset?.metadata?.lqip && fit === 'cover'
+        ? `background-image:url(${photo.asset.metadata.lqip});background-size:cover;`
+        : undefined}
+    />
+  ) : (
+    <ImagePlaceholder class={className} label={placeholderLabel} />
+  )
+}

@@ -1,0 +1,27 @@
+---
+// Price with an optional crossed-out "compare at" price and "From" for products
+// with several options.
+import { formatPrice } from '../lib/format';
+
+interface Props {
+  price: number;
+  compareAtPrice?: number | null;
+  from?: boolean;
+  size?: 'sm' | 'lg';
+  class?: string;
+}
+
+const { price, compareAtPrice, from = false, size = 'sm', class: className = '' } = Astro.props;
+const onSale = typeof compareAtPrice === 'number' && compareAtPrice > price;
+---
+
+<p class:list={['flex flex-wrap items-baseline gap-x-2', className]}>
+  <span class:list={[size === 'lg' ? 'text-2xl text-ink' : 'text-[15px] text-ink-soft', onSale && 'text-ink']}>
+    {from && <span class:list={[size === 'lg' ? 'text-lg' : '']}>From </span>}
+    <span data-price>{formatPrice(price)}</span>
+  </span>
+  <s class:list={[size === 'lg' ? 'text-lg' : 'text-sm', 'text-ink-soft']} hidden={!onSale}>
+    <span class="sr-only">Was </span>
+    <span data-compare>{onSale ? formatPrice(compareAtPrice) : ''}</span>
+  </s>
+</p>
