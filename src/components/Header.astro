@@ -6,8 +6,6 @@ import { cleanPath } from '../lib/site';
 const currentPath = cleanPath(Astro.url.pathname);
 const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
 
-// The cart isn't built yet; this number will come from the cart later.
-const cartCount: number = 0;
 ---
 
 <header class="sticky top-0 z-40 border-b border-ink/10 bg-paper/95 backdrop-blur">
@@ -37,8 +35,9 @@ const cartCount: number = 0;
     <div class="flex items-center">
       <a
         href="/cart"
+        data-cart-open
         class="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-linen"
-        aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
+        aria-label="Cart"
       >
         <svg
           viewBox="0 0 24 24"
@@ -53,13 +52,13 @@ const cartCount: number = 0;
           <path d="M6 7h12l-1 13H7L6 7Z"></path>
           <path d="M9 7V6a3 3 0 0 1 6 0v1"></path>
         </svg>
-        {
-          cartCount > 0 && (
-            <span class="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 text-[11px] font-semibold text-paper">
-              {cartCount}
-            </span>
-          )
-        }
+        <!-- Number of items, filled in by the cart script -->
+        <span
+          data-cart-count
+          aria-hidden="true"
+          style="display: none"
+          class="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 text-[11px] font-semibold text-paper"
+        >0</span>
       </a>
 
       <button

@@ -1,10 +1,14 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// /cart: the full-page cart. Checkout's "back" link returns here.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CartView from '../components/CartView.astro';
 ---
 
-<PlaceholderPage
-  title="Your cart"
-  intro="Your cart is empty."
->
-  <p>The cart isn't built yet. When it is, you'll review your maps here and check out securely with Stripe.</p><p class="mt-4"><a class="text-accent-text underline" href="/shop">Continue shopping</a></p>
-</PlaceholderPage>
+<BaseLayout title="Your cart" noindex>
+  <section class="mx-auto max-w-2xl px-gutter py-12 sm:px-8 sm:py-16">
+    <h1 class="text-4xl leading-tight text-ink sm:text-5xl">Your cart</h1>
+    <div class="mt-6">
+      <CartView variant="page" />
+    </div>
+  </section>
+</BaseLayout>
