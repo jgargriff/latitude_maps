@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="mx-auto max-w-xl px-gutter py-20 text-center sm:px-8 sm:py-28">
+    <p class="eyebrow text-accent-text">Off the map</p>
+    <h1 class="mt-3 text-4xl leading-tight text-ink sm:text-5xl">We couldn’t find that page.</h1>
+    <p class="mt-4 text-lg text-ink-soft">It may have moved when we rebuilt the shop. Try the shop, or head back home.</p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <Button href="/shop">Shop maps</Button>
+      <Button href="/" variant="outline">Home</Button>
+    </div>
+  </section>
+</BaseLayout>

@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import sanity from '@sanity/astro';
+import vercel from '@astrojs/vercel';
 
 // Read .env (locally) or Vercel's environment variables.
 const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
@@ -22,6 +23,10 @@ export default defineConfig({
   // Addresses without a slash at the end, like Shopify: /products/colorado-3d-printed-topographic-map
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Pages are built ahead of time, except the few that must run on the server
+  // (checkout, Stripe webhook, thank-you page). Those say `prerender = false`.
+  output: 'static',
+  adapter: vercel(),
   integrations: [
     sanity({
       // Not secret: these identify the Sanity project, like a street address.
