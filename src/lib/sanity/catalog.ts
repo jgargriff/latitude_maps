@@ -30,6 +30,16 @@ const CATALOG_QUERY = /* groq */ `{
     "products": products[]->{ _id, name, "slug": slug.current, price, inStock,
       "photos": photos[] ${photo}, variants[] { price } }
   },
+  "posts": *[_type == "post" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {
+    _id, _updatedAt, title, "slug": slug.current, publishedAt, excerpt, tags,
+    coverImage ${photo},
+    "relatedProductIds": relatedProducts[]._ref,
+    body[] {
+      ...,
+      _type == "postImage" => { ..., asset->{ _id, metadata { lqip, dimensions } } },
+      _type == "productCallout" => { _key, _type, note, "productId": product._ref }
+    }
+  },
   "settings": *[_id == "siteSettings"][0] {
     "cartSuggestion": cartSuggestion._ref,
     shippingName, shippingRate, freeShippingOver, deliveryMinDays, deliveryMaxDays
@@ -44,7 +54,7 @@ async function loadCatalog(): Promise<Catalog> {
   if (process.env.SANITY_FIXTURES === '1') {
     const { default: sample } = await import('../../../scripts/fixtures/catalog-sample.json');
     const fixture = sample as unknown as Catalog;
-    return { ...fixture, settings: fixture.settings ?? null };
+    return { ...fixture, settings: fixture.settings ?? null, posts: fixture.posts ?? [] };
   }
 
   const data = await sanityClient.fetch<Catalog>(CATALOG_QUERY, {}, { perspective: 'published' });
@@ -53,6 +63,7 @@ async function loadCatalog(): Promise<Catalog> {
     products: (data.products ?? []).filter((p) => typeof p.price === 'number'),
     bundles: (data.bundles ?? []).filter((b) => typeof b.price === 'number'),
     settings: data.settings ?? null,
+    posts: data.posts ?? [],
   };
 
   // Products and bundles share /products/<slug>, so two can't use the same one.
@@ -64,6 +75,13 @@ async function loadCatalog(): Promise<Catalog> {
       );
     }
     seen.add(item.slug);
+  }
+  const postSlugs = new Set<string>();
+  for (const post of catalog.posts) {
+    if (postSlugs.has(post.slug)) {
+      throw new Error(`Two Field Notes use the web address "${post.slug}". Change one of them in the Studio.`);
+    }
+    postSlugs.add(post.slug);
   }
   return catalog;
 }

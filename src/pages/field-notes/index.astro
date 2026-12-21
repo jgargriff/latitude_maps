@@ -1,0 +1,160 @@
+---
+// /field-notes: every published post, newest first, with tag buttons.
+// Tags filter instantly in the browser; the address (?tag=…) can be shared.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import SanityImage from '../../components/SanityImage.astro';
+import { getCatalog } from '../../lib/sanity/catalog';
+import { formatPostDate, tagSlug } from '../../lib/sanity/postBody';
+import { breadcrumbJsonLd } from '../../lib/seo';
+
+const { posts } = await getCatalog();
+
+// Every tag used, most-used first.
+const tagCounts = new Map<string, { name: string; count: number }>();
+for (const post of posts) {
+  for (const tag of post.tags ?? []) {
+    const slug = tagSlug(tag);
+    if (!slug) continue;
+    const entry = tagCounts.get(slug) ?? { name: tag, count: 0 };
+    entry.count++;
+    tagCounts.set(slug, entry);
+  }
+}
+const tags = [...tagCounts.entries()].sort((a, b) => b[1].count - a[1].count || a[1].name.localeCompare(b[1].name));
+const [featured, ...rest] = posts;
+---
+
+<BaseLayout
+  title="Field Notes"
+  description="Stories, trips and behind-the-scenes posts from the Latitude Maps workshop."
+  jsonLd={breadcrumbJsonLd([
+    { name: 'Home', url: new URL('/', Astro.site).href },
+    { name: 'Field Notes', url: new URL('/field-notes', Astro.site).href },
+  ])}
+>
+
+  <section class="mx-auto max-w-site px-gutter pb-6 pt-10 sm:px-8 sm:pt-14">
+    <p class="eyebrow text-accent-text">Journal</p>
+    <h1 class="mt-2 text-4xl leading-tight text-ink sm:text-5xl">Field Notes</h1>
+    <p class="mt-3 max-w-xl text-lg text-ink-soft">Stories from the trail, the workshop and the places on our maps.</p>
+
+    {
+      tags.length > 0 && (
+        <nav aria-label="Filter by tag" class="-mx-gutter mt-6 overflow-x-auto px-gutter sm:mx-0 sm:px-0">
+          <ul class="flex gap-2 whitespace-nowrap py-1">
+            <li>
+              <a href="/field-notes" data-tag-chip="" aria-pressed="true" class="tag-chip">
+                All
+              </a>
+            </li>
+            {tags.map(([slug, { name }]) => (
+              <li>
+                <a href={`/field-notes?tag=${slug}`} data-tag-chip={slug} aria-pressed="false" class="tag-chip">
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </section>
+
+  <section class="mx-auto max-w-site px-gutter pb-section sm:px-8">
+    {
+      posts.length === 0 ? (
+        <div class="mx-auto max-w-md py-16 text-center">
+          <p class="font-serif text-2xl text-ink">The first Field Note is on its way.</p>
+          <p class="mt-2 text-ink-soft">Sign up below and we’ll let you know when it’s out.</p>
+        </div>
+      ) : (
+        <ul id="post-grid" class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {[featured, ...rest].map((post, index) => (
+            <li
+              data-post
+              data-tags={(post.tags ?? []).map(tagSlug).join(' ')}
+              class:list={[index === 0 && 'sm:col-span-2 lg:col-span-3']}
+            >
+              <a
+                href={`/field-notes/${post.slug}`}
+                class:list={['group block', index === 0 && 'lg:grid lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-12']}
+              >
+                <div class="overflow-hidden rounded-card bg-linen">
+                  <SanityImage
+                    photo={post.coverImage}
+                    fallbackAlt={post.title}
+                    aspect={index === 0 ? 16 / 10 : 4 / 3}
+                    widths={index === 0 ? [640, 960, 1280, 1600] : [400, 640, 800]}
+                    sizes={index === 0 ? '(min-width: 1024px) 700px, 100vw' : '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw'}
+                    loading={index < 3 ? 'eager' : 'lazy'}
+                    class:list={['w-full transition-transform duration-500 group-hover:scale-[1.02]', index === 0 ? 'aspect-[16/10]' : 'aspect-[4/3]']}
+                  />
+                </div>
+                <div class:list={['mt-4', index === 0 && 'lg:mt-0']}>
+                  <p class="text-sm text-ink-soft">
+                    <time datetime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+                    {post.tags?.[0] && <span> · {post.tags[0]}</span>}
+                  </p>
+                  <h2
+                    class:list={[
+                      'mt-1 leading-tight text-ink underline-offset-4 group-hover:underline',
+                      index === 0 ? 'text-3xl sm:text-4xl' : 'text-2xl',
+                    ]}
+                  >
+                    {post.title}
+                  </h2>
+                  {post.excerpt && <p class="mt-2 leading-relaxed text-ink-soft">{post.excerpt}</p>}
+                  <span class="mt-3 inline-flex min-h-tap items-center text-[15px] font-medium text-ink">
+                    Read the note <span aria-hidden="true" class="ml-1">→</span>
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p id="post-empty" class="hidden py-16 text-center text-lg text-ink-soft">No notes with that tag yet.</p>
+  </section>
+
+  <section class="border-t border-ink/10 px-gutter py-section sm:px-8">
+    <NewsletterSignup variant="section" id="notes-newsletter" heading="Get the next Field Note" />
+  </section>
+</BaseLayout>
+
+<style>
+  @reference "../../styles/global.css";
+  .tag-chip {
+    @apply inline-flex min-h-tap items-center rounded-full border border-ink/15 px-4 text-[15px] text-ink transition-colors hover:border-ink;
+  }
+  .tag-chip[aria-pressed='true'] {
+    @apply border-ink bg-ink text-paper;
+  }
+</style>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag-chip]')];
+  const posts = [...document.querySelectorAll<HTMLElement>('[data-post]')];
+  const empty = document.getElementById('post-empty');
+
+  const show = (tag: string) => {
+    let visible = 0;
+    posts.forEach((post) => {
+      const match = !tag || (post.dataset.tags ?? '').split(' ').includes(tag);
+      post.hidden = !match;
+      if (match) visible++;
+    });
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String((chip.dataset.tagChip ?? '') === tag)));
+    empty?.classList.toggle('hidden', visible > 0);
+    history.replaceState(null, '', tag ? `?tag=${tag}` : location.pathname);
+  };
+
+  chips.forEach((chip) =>
+    chip.addEventListener('click', (event) => {
+      event.preventDefault();
+      show(chip.dataset.tagChip ?? '');
+    }),
+  );
+  show(new URLSearchParams(location.search).get('tag') ?? '');
+</script>

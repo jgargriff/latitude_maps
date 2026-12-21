@@ -20,11 +20,12 @@ const staticPages = [
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export const GET: APIRoute = async ({ site }) => {
-  const { categories, products, bundles } = await getCatalog();
+  const { categories, products, bundles, posts } = await getCatalog();
   const entries: { path: string; lastmod?: string }[] = [
     ...staticPages.map((path) => ({ path })),
     ...categories.map((c) => ({ path: `/shop/${c.slug}`, lastmod: c._updatedAt })),
     ...[...products, ...bundles].map((p) => ({ path: `/products/${p.slug}`, lastmod: p._updatedAt })),
+    ...posts.map((p) => ({ path: `/field-notes/${p.slug}`, lastmod: p._updatedAt ?? p.publishedAt })),
   ];
 
   const urls = entries
