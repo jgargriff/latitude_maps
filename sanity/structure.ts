@@ -2,6 +2,7 @@
 import { BasketIcon } from '@sanity/icons/Basket';
 import { CogIcon } from '@sanity/icons/Cog';
 import { ComponentIcon } from '@sanity/icons/Component';
+import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 import { PackageIcon } from '@sanity/icons/Package';
 import { TagIcon } from '@sanity/icons/Tag';
 import type { StructureResolver } from 'sanity/structure';
@@ -79,6 +80,14 @@ export const structure: StructureResolver = (S) =>
         .title('Bundles')
         .icon(ComponentIcon)
         .child(S.documentTypeList('bundle').title('Bundles')),
+      S.listItem()
+        .title('Field Notes')
+        .icon(DocumentTextIcon)
+        .child(
+          S.documentTypeList('post')
+            .title('Field Notes')
+            .defaultOrdering([{ field: 'publishedAt', direction: 'desc' }]),
+        ),
       S.divider(),
       // Paid orders, added automatically after each sale. Private: stored under "orders.".
       S.listItem()
