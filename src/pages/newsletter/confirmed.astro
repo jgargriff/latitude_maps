@@ -1,0 +1,54 @@
+---
+// /newsletter/confirmed: where Kit sends people after they click
+// "Confirm your subscription" (set in Kit's form settings).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { byFeatured, getCatalog } from '../../lib/sanity/catalog';
+
+const { products, posts } = await getCatalog();
+const picks = [...products].sort(byFeatured).slice(0, 4);
+const latest = posts[0];
+---
+
+<BaseLayout title="You’re on the list" noindex hideFooterNewsletter>
+  <section class="mx-auto max-w-2xl px-gutter py-16 text-center sm:px-8 sm:py-24">
+    <span
+      class="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-accent text-ink"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7">
+        <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+      </svg>
+    </span>
+    <p class="eyebrow mt-6 text-accent-text">Subscription confirmed</p>
+    <h1 class="mt-2 text-4xl leading-tight text-ink sm:text-5xl">You’re on the list.</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-soft">
+      Thanks for joining. You’ll hear from us when new maps come off the printer, when there’s a new Field Note,
+      and the occasional sale. No spam, and you can unsubscribe any time.
+    </p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <Button href="/shop">Shop maps</Button>
+      <Button href={latest ? `/field-notes/${latest.slug}` : '/field-notes'} variant="outline">
+        {latest ? 'Read the latest Field Note' : 'Field Notes'}
+      </Button>
+    </div>
+  </section>
+
+  {
+    picks.length > 0 && (
+      <section class="border-t border-ink/10 bg-linen/50" aria-labelledby="while-here">
+        <div class="mx-auto max-w-site px-gutter py-12 sm:px-8 sm:py-16">
+          <h2 id="while-here" class="text-3xl text-ink">While you’re here</h2>
+          <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+            {picks.map((item) => (
+              <li>
+                <ProductCard item={item} badge={item.featured ? 'Best seller' : undefined} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
