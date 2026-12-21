@@ -385,5 +385,11 @@
     }
    ]
   }
- ]
+ ],
+ "settings": {
+  "cartSuggestion": "product-colorado",
+  "shippingName": "Standard shipping",
+  "shippingRate": 15,
+  "freeShippingOver": 100
+ }
 }

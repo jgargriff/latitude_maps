@@ -1,0 +1,77 @@
+---
+// The inside of the cart: items, suggestion, free-shipping note, subtotal and
+// Checkout button. Used in the slide-out drawer and on the /cart page.
+// The browser fills it in (see src/scripts/cart-ui.ts).
+interface Props {
+  /** "drawer" scrolls its list; "page" lays out wider. */
+  variant?: 'drawer' | 'page';
+}
+
+const { variant = 'drawer' } = Astro.props;
+const isDrawer = variant === 'drawer';
+---
+
+<div data-cart-view class:list={['flex min-h-0 flex-col', isDrawer && 'h-full']}>
+  <div class:list={['min-h-0', isDrawer && 'flex-1 overflow-y-auto px-5']}>
+    <p data-cart-loading class="py-10 text-center text-ink-soft">Loading your cart…</p>
+    <p data-cart-notice role="status" class="mt-4 hidden rounded-card bg-linen px-4 py-3 text-sm text-ink"></p>
+
+    <div data-cart-empty class="hidden py-10 text-center">
+      <p class="font-serif text-2xl text-ink">Your cart is empty</p>
+      <p class="mt-2 text-ink-soft">Find a place you love and bring it home.</p>
+      <a
+        href="/shop"
+        class="mt-6 inline-flex min-h-tap items-center justify-center rounded-card bg-ink px-6 text-[15px] font-medium text-paper hover:bg-ink/85"
+      >
+        Shop maps
+      </a>
+    </div>
+
+    <ul data-cart-lines class="divide-y divide-ink/10" aria-label="Items in your cart"></ul>
+
+    <!-- "You might also like" (set in Sanity → Site settings) -->
+    <div data-cart-suggestion class="hidden border-t border-ink/10 py-5">
+      <p class="eyebrow text-ink-soft">You might also like</p>
+      <div class="mt-3 flex items-center gap-4">
+        <a data-suggestion-link href="/shop" class="block h-20 w-16 shrink-0 overflow-hidden rounded-sm bg-linen">
+          <img data-suggestion-image alt="" class="h-full w-full object-cover" width="64" height="80" loading="lazy" />
+        </a>
+        <div class="min-w-0 flex-1">
+          <a data-suggestion-link data-suggestion-name href="/shop" class="inline-flex min-h-tap items-center font-serif text-lg leading-snug text-ink hover:underline"></a>
+          <p data-suggestion-price class="text-sm text-ink-soft"></p>
+        </div>
+        <button
+          type="button"
+          data-suggestion-add
+          class="min-h-tap shrink-0 rounded-card border border-ink/40 px-4 text-[15px] text-ink hover:bg-ink hover:text-paper"
+        >
+          Add
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    data-cart-footer
+    class:list={['hidden border-t border-ink/10 bg-paper', isDrawer ? 'px-5 pb-5 pt-4' : 'mt-6 pt-6']}
+  >
+    <p data-cart-shipping class="text-sm text-ink-soft"></p>
+    <div class="mt-3 flex items-baseline justify-between">
+      <span class="text-ink">Subtotal</span>
+      <span data-cart-subtotal class="text-xl text-ink"></span>
+    </div>
+    <p class="mt-1 text-sm text-ink-soft">Shipping, tax and discount codes are added at checkout.</p>
+    <button
+      type="button"
+      data-cart-checkout
+      class="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-ink px-8 text-base font-medium tracking-wide text-paper transition-colors hover:bg-ink/85 disabled:cursor-wait disabled:bg-ink/50"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" class="h-4 w-4" aria-hidden="true">
+        <rect x="5" y="11" width="14" height="9" rx="1.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+      </svg>
+      <span data-cart-checkout-label>Checkout</span>
+    </button>
+    <p data-cart-error role="alert" class="mt-3 hidden text-sm text-error"></p>
+    <p class="mt-3 text-center text-xs text-ink-soft">Secure checkout by Stripe · Apple Pay · Google Pay · Link</p>
+  </div>
+</div>

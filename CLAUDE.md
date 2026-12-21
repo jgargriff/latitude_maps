@@ -53,6 +53,15 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - Old Shopify paths (/collections/..., /pages/..., /policies/...) redirect in `vercel.json`.
 - Rebuild on publish: Sanity webhook → Vercel deploy hook (main branch).
 
+## Cart & checkout (built)
+- Astro `output: 'static'` + `@astrojs/vercel` adapter. Only `/api/checkout`, `/api/stripe-webhook` and `/order/thank-you` run on the server (`prerender = false`). Redirects stay in `vercel.json`.
+- Cart lives in localStorage (`latitude-cart-v1`): only id, option key, quantity. Names/prices for display come from `/cart-data.json` (built from Sanity on each publish). Code: `src/scripts/cart.ts` (state) and `src/scripts/cart-ui.ts` (drawer, /cart page, header count). Markup: `CartView.astro`, `CartDrawer.astro`.
+- `/api/checkout` ignores any price from the browser: `parseCartRequest` + `buildCheckout` in `src/lib/server/checkout.ts` fetch live prices/stock from Sanity. Stripe Checkout: automatic tax, US-only shipping, promo codes, tax_code txcd_99999999 on items and txcd_92010001 on shipping, payment methods from the Stripe dashboard.
+- Shipping rules come from the `siteSettings` singleton in Sanity (default $15 flat, free at $100+); defaults in `src/lib/shipping.ts` until it's published. Cart suggestion also lives in Site settings.
+- Webhook verifies the Stripe signature, then writes an `order` document with `_id` `orders.<sessionId>`. The `orders.` path keeps orders private in the public dataset. Needs SANITY_API_WRITE_TOKEN in Vercel. Receipts and sale notifications are Stripe dashboard email settings.
+- Env vars (Vercel): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SANITY_API_WRITE_TOKEN.
+- The Sanity → Vercel rebuild webhook filter should include "siteSettings".
+
 ## Ideas saved for later (from owner's inspiration screenshots)
 - Dropdown menus from the header (e.g. Shop by Region / Shop by Type); expandable sections in the mobile menu.
 - Homepage cards with short silent looping product videos (muted, autoplay, still photo until videos exist).

@@ -1,6 +1,7 @@
 // The shapes of the data the site reads from Sanity.
 // Matches the schemas in sanity/schemaTypes/.
 import type { PortableTextBlock } from '@portabletext/types';
+import type { ShippingSettings } from '../shipping';
 
 export interface SanityPhoto {
   _key?: string;
@@ -83,8 +84,15 @@ export interface Bundle {
   sortOrder?: number;
 }
 
+export interface SiteSettings extends ShippingSettings {
+  /** ID of the product suggested inside the cart. */
+  cartSuggestion?: string | null;
+}
+
 export interface Catalog {
   categories: Category[];
   products: Product[];
   bundles: Bundle[];
+  /** null until Site settings is published in the Studio. */
+  settings: SiteSettings | null;
 }

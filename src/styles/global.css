@@ -23,6 +23,7 @@
   --color-accent: #a3845a; /* earthy bronze: rings, rules, details (decorative only) */
   --color-accent-text: #7d6038; /* bronze dark enough for small text and links */
   --color-glacier: #d9ebf3; /* logo blue, used on charcoal (footer logo) */
+  --color-error: #a4372a; /* error messages */
   --color-white: #ffffff;
 
   /* ── Fonts ──────────────────────────────────────────────── */

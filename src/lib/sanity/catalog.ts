@@ -29,6 +29,10 @@ const CATALOG_QUERY = /* groq */ `{
     description,
     "products": products[]->{ _id, name, "slug": slug.current, price, inStock,
       "photos": photos[] ${photo}, variants[] { price } }
+  },
+  "settings": *[_id == "siteSettings"][0] {
+    "cartSuggestion": cartSuggestion._ref,
+    shippingName, shippingRate, freeShippingOver, deliveryMinDays, deliveryMaxDays
   }
 }`;
 
@@ -39,7 +43,8 @@ async function loadCatalog(): Promise<Catalog> {
   // uses a saved sample instead of asking Sanity.
   if (process.env.SANITY_FIXTURES === '1') {
     const { default: sample } = await import('../../../scripts/fixtures/catalog-sample.json');
-    return sample as unknown as Catalog;
+    const fixture = sample as unknown as Catalog;
+    return { ...fixture, settings: fixture.settings ?? null };
   }
 
   const data = await sanityClient.fetch<Catalog>(CATALOG_QUERY, {}, { perspective: 'published' });
@@ -47,6 +52,7 @@ async function loadCatalog(): Promise<Catalog> {
     categories: data.categories ?? [],
     products: (data.products ?? []).filter((p) => typeof p.price === 'number'),
     bundles: (data.bundles ?? []).filter((b) => typeof b.price === 'number'),
+    settings: data.settings ?? null,
   };
 
   // Products and bundles share /products/<slug>, so two can't use the same one.

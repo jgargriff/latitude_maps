@@ -1,0 +1,45 @@
+---
+// Slide-out cart from the right. Opens from the cart icon in the header and
+// after "Add to cart". Closes with the ✕, the dark background, or Escape.
+import CartView from './CartView.astro';
+---
+
+<div id="cart-drawer" class="fixed inset-0 z-50 hidden" data-open="false">
+  <button
+    type="button"
+    class="absolute inset-0 h-full w-full cursor-default bg-ink/40 opacity-0 transition-opacity duration-300 data-[open=true]:opacity-100"
+    data-cart-close
+    data-cart-overlay
+    tabindex="-1"
+    aria-label="Close cart"
+  ></button>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+    data-cart-panel
+    class="absolute inset-y-0 right-0 flex w-full max-w-md translate-x-full flex-col bg-paper shadow-2xl transition-transform duration-300 ease-out data-[open=true]:translate-x-0"
+  >
+    <div class="flex items-center justify-between border-b border-ink/10 px-5 py-2">
+      <h2 id="cart-drawer-title" class="text-2xl text-ink">Your cart</h2>
+      <button
+        type="button"
+        data-cart-close
+        class="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-linen"
+      >
+        <span class="sr-only">Close cart</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="h-6 w-6" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="min-h-0 flex-1">
+      <CartView variant="drawer" />
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initCartUi } from '../scripts/cart-ui';
+  initCartUi();
+</script>

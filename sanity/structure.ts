@@ -1,9 +1,12 @@
 // The left-hand menu in the Studio's Content tab.
+import { BasketIcon } from '@sanity/icons/Basket';
+import { CogIcon } from '@sanity/icons/Cog';
 import { ComponentIcon } from '@sanity/icons/Component';
 import { PackageIcon } from '@sanity/icons/Package';
 import { TagIcon } from '@sanity/icons/Tag';
 import type { StructureResolver } from 'sanity/structure';
 import { apiVersion } from './env';
+import { SITE_SETTINGS_ID } from './schemaTypes/siteSettings';
 
 export const structure: StructureResolver = (S) =>
   S.list()
@@ -76,4 +79,24 @@ export const structure: StructureResolver = (S) =>
         .title('Bundles')
         .icon(ComponentIcon)
         .child(S.documentTypeList('bundle').title('Bundles')),
+      S.divider(),
+      // Paid orders, added automatically after each sale. Private: stored under "orders.".
+      S.listItem()
+        .title('Orders')
+        .icon(BasketIcon)
+        .child(
+          S.documentList()
+            .title('Orders')
+            .apiVersion(apiVersion)
+            .schemaType('order')
+            .filter('_type == "order"')
+            .defaultOrdering([{ field: 'createdAt', direction: 'desc' }])
+            .canHandleIntent(() => false),
+        ),
+      // There's only ever one Site settings page.
+      S.listItem()
+        .title('Site settings')
+        .icon(CogIcon)
+        .id(SITE_SETTINGS_ID)
+        .child(S.document().schemaType('siteSettings').documentId(SITE_SETTINGS_ID).title('Site settings')),
     ]);

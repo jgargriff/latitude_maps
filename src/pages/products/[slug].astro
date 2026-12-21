@@ -326,6 +326,8 @@ const crumbs = [
 
 <script>
   import { formatPrice } from '../../lib/format';
+  import { addToCart } from '../../scripts/cart';
+  import { openCart } from '../../scripts/cart-ui';
 
   document.querySelectorAll<HTMLFormElement>('[data-buy-form]').forEach((form) => {
     const priceBox = document.querySelector<HTMLElement>('[data-price-box]');
@@ -352,11 +354,18 @@ const crumbs = [
       }),
     );
 
-    // Placeholder until the cart is built.
+    // Add the chosen product/option to the cart and slide the cart open.
     form.addEventListener('submit', () => {
       const picked = form.querySelector<HTMLInputElement>('input[name="variant"]:checked');
+      const hasOptions = form.querySelector('input[name="variant"]');
+      if (hasOptions && !picked) {
+        if (status) status.textContent = 'Please choose an option first.';
+        return;
+      }
+      addToCart(form.dataset.productId ?? '', picked?.value ?? null, 1);
       const what = picked ? `${form.dataset.productName} (${picked.dataset.name})` : form.dataset.productName;
-      if (status) status.textContent = `The cart is coming soon. This button will add ${what} to your cart.`;
+      if (status) status.textContent = `Added ${what} to your cart.`;
+      openCart(form.querySelector<HTMLElement>('[data-add-to-cart]'));
     });
   });
 </script>
