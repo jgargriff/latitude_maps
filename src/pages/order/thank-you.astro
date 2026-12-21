@@ -11,7 +11,8 @@ export const prerender = false;
 const sessionId = Astro.url.searchParams.get('session_id') ?? '';
 let summary: ReturnType<typeof summarizeSession> | undefined;
 
-if (/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+const validSession = /^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId);
+if (validSession) {
   try {
     summary = summarizeSession(await retrieveFullSession(sessionId));
   } catch (err) {
@@ -34,11 +35,12 @@ const totals = summary
 ---
 
 <BaseLayout title="Thank you for your order" noindex>
+  {/* Stripe only sends people here after they've paid, so the cart can be emptied. */}
+  {validSession && <span data-order-paid hidden />}
   <section class="mx-auto max-w-2xl px-gutter py-14 sm:px-8 sm:py-20">
     {
       summary ? (
         <>
-          {summary.paid && <span data-order-paid hidden />}
           <p class="eyebrow text-accent-text">Order {summary.orderNumber}</p>
           <h1 class="mt-2 text-4xl leading-tight text-ink sm:text-5xl">
             {summary.paid ? `Thank you${summary.firstName ? `, ${summary.firstName}` : ''}!` : 'Almost there'}

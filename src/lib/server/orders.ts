@@ -3,16 +3,27 @@ import type Stripe from 'stripe';
 import { getStripe, toDollars } from './stripe';
 import { getWriteClient } from './sanity';
 
-/** Fetch a session with everything needed to describe the order. */
+/**
+ * Fetch a session with everything needed to describe the order.
+ * Stripe allows at most 4 levels of "expand", so the discount code's name is
+ * looked up separately.
+ */
 export async function retrieveFullSession(sessionId: string): Promise<Stripe.Checkout.Session> {
-  return getStripe().checkout.sessions.retrieve(sessionId, {
-    expand: [
-      'line_items.data.price.product',
-      'shipping_cost.shipping_rate',
-      'total_details.breakdown.discounts.discount.promotion_code',
-      'payment_intent',
-    ],
+  const stripe = getStripe();
+  const session = await stripe.checkout.sessions.retrieve(sessionId, {
+    expand: ['line_items.data.price.product', 'shipping_cost.shipping_rate', 'total_details.breakdown', 'payment_intent'],
   });
+
+  const discount = session.total_details?.breakdown?.discounts?.[0]?.discount;
+  if (discount && typeof discount.promotion_code === 'string') {
+    try {
+      discount.promotion_code = await stripe.promotionCodes.retrieve(discount.promotion_code);
+    } catch (err) {
+      // Not important enough to fail the order over.
+      console.warn('[orders] could not look up promotion code', err instanceof Error ? err.message : err);
+    }
+  }
+  return session;
 }
 
 /** Short, readable order number, e.g. LM-4F7K2Q9A. */
