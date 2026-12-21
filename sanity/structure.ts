@@ -3,6 +3,7 @@ import { BasketIcon } from '@sanity/icons/Basket';
 import { CogIcon } from '@sanity/icons/Cog';
 import { ComponentIcon } from '@sanity/icons/Component';
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
+import { PlayIcon } from '@sanity/icons/Play';
 import { PackageIcon } from '@sanity/icons/Package';
 import { TagIcon } from '@sanity/icons/Tag';
 import type { StructureResolver } from 'sanity/structure';
@@ -86,6 +87,14 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('post')
             .title('Field Notes')
+            .defaultOrdering([{ field: 'publishedAt', direction: 'desc' }]),
+        ),
+      S.listItem()
+        .title('Videos')
+        .icon(PlayIcon)
+        .child(
+          S.documentTypeList('socialPost')
+            .title('Videos')
             .defaultOrdering([{ field: 'publishedAt', direction: 'desc' }]),
         ),
       S.divider(),

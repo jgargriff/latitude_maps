@@ -6,5 +6,6 @@ import { post } from './post';
 import { postBody } from './postBody';
 import { product } from './product';
 import { siteSettings } from './siteSettings';
+import { socialPost } from './socialPost';
 
-export const schemaTypes = [product, category, bundle, post, siteSettings, order, blockContent, postBody];
+export const schemaTypes = [product, category, bundle, post, socialPost, siteSettings, order, blockContent, postBody];
