@@ -129,3 +129,47 @@ export async function recordOrder(session: Stripe.Checkout.Session): Promise<{ c
   });
   return { created: true, id };
 }
+
+// ── Refunds ─────────────────────────────────────────────────────────────────
+
+export type RefundStatus = 'paid' | 'partially refunded' | 'refunded';
+
+/** Order status from a Stripe charge's refund state. */
+export function refundStatusFor(charge: Pick<Stripe.Charge, 'amount' | 'amount_refunded' | 'refunded'>): RefundStatus {
+  if (charge.refunded || charge.amount_refunded >= charge.amount) return 'refunded';
+  if (charge.amount_refunded > 0) return 'partially refunded';
+  return 'paid';
+}
+
+/**
+ * Mark the matching order as refunded (fully or partly) after a refund in Stripe.
+ * If the order was never saved (for example the first webhook failed), it's saved first.
+ * Payments that didn't come from the website are ignored.
+ */
+export async function recordRefund(
+  charge: Stripe.Charge,
+  refundedAt: Date,
+): Promise<{ id?: string; status?: RefundStatus; ignored?: string }> {
+  const paymentIntent = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id;
+  if (!paymentIntent) return { ignored: 'no payment intent' };
+
+  const client = getWriteClient();
+  let id: string | null = await client.fetch(
+    '*[_type == "order" && stripePaymentIntent == $paymentIntent][0]._id',
+    { paymentIntent },
+  );
+
+  if (!id) {
+    const { data } = await getStripe().checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 });
+    const session = data[0];
+    if (!session || session.metadata?.source !== 'latitude-maps-website') return { ignored: 'not a website order' };
+    id = (await recordOrder(await retrieveFullSession(session.id))).id;
+  }
+
+  const status = refundStatusFor(charge);
+  await client
+    .patch(id)
+    .set({ status, amountRefunded: toDollars(charge.amount_refunded), refundedAt: refundedAt.toISOString() })
+    .commit();
+  return { id, status };
+}
