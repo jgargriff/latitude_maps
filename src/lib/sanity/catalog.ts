@@ -7,6 +7,7 @@
 // Vercel keeps showing the last good version of the site.
 import { sanityClient } from 'sanity:client';
 import type { Bundle, Catalog, Product } from './types';
+import { parseSocialUrl } from '../social';
 
 const photo = `{ _key, alt, crop, hotspot, asset->{ _id, metadata { lqip, dimensions } } }`;
 
@@ -40,6 +41,11 @@ const CATALOG_QUERY = /* groq */ `{
       _type == "productCallout" => { _key, _type, note, "productId": product._ref }
     }
   },
+  "socialPosts": *[_type == "socialPost" && defined(url) && defined(platform)] | order(publishedAt desc, _createdAt desc) {
+    _id, platform, url, title, caption, publishedAt, featured,
+    coverImage ${photo},
+    "relatedProductIds": relatedProducts[]._ref
+  },
   "settings": *[_id == "siteSettings"][0] {
     "cartSuggestion": cartSuggestion._ref,
     shippingName, shippingRate, freeShippingOver, deliveryMinDays, deliveryMaxDays
@@ -54,7 +60,7 @@ async function loadCatalog(): Promise<Catalog> {
   if (process.env.SANITY_FIXTURES === '1') {
     const { default: sample } = await import('../../../scripts/fixtures/catalog-sample.json');
     const fixture = sample as unknown as Catalog;
-    return { ...fixture, settings: fixture.settings ?? null, posts: fixture.posts ?? [] };
+    return { ...fixture, settings: fixture.settings ?? null, posts: fixture.posts ?? [], socialPosts: (fixture.socialPosts ?? []).filter((v) => parseSocialUrl(v.url)?.platform === v.platform) };
   }
 
   const data = await sanityClient.fetch<Catalog>(CATALOG_QUERY, {}, { perspective: 'published' });
@@ -64,6 +70,8 @@ async function loadCatalog(): Promise<Catalog> {
     bundles: (data.bundles ?? []).filter((b) => typeof b.price === 'number'),
     settings: data.settings ?? null,
     posts: data.posts ?? [],
+    // Leave out any whose link can't be played (the Studio warns about these).
+    socialPosts: (data.socialPosts ?? []).filter((v) => parseSocialUrl(v.url)?.platform === v.platform),
   };
 
   // Products and bundles share /products/<slug>, so two can't use the same one.

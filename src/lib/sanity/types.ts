@@ -2,6 +2,7 @@
 // Matches the schemas in sanity/schemaTypes/.
 import type { PortableTextBlock } from '@portabletext/types';
 import type { ShippingSettings } from '../shipping';
+import type { Platform } from '../social';
 
 export interface SanityPhoto {
   _key?: string;
@@ -111,6 +112,19 @@ export interface Post {
   })[] | null;
 }
 
+export interface SocialPost {
+  _id: string;
+  platform: Platform;
+  url: string;
+  title: string;
+  caption?: string | null;
+  /** YYYY-MM-DD */
+  publishedAt?: string | null;
+  featured?: boolean | null;
+  coverImage?: SanityPhoto | null;
+  relatedProductIds?: string[] | null;
+}
+
 export interface SiteSettings extends ShippingSettings {
   /** ID of the product suggested inside the cart. */
   cartSuggestion?: string | null;
@@ -124,4 +138,6 @@ export interface Catalog {
   settings: SiteSettings | null;
   /** Published Field Notes, newest first. */
   posts: Post[];
+  /** Published videos (YouTube/TikTok/Instagram), newest first. */
+  socialPosts: SocialPost[];
 }

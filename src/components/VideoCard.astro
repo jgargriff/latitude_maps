@@ -1,0 +1,164 @@
+---
+// One video (YouTube, TikTok or Instagram). Shows a cover photo with a play
+// button; the real player only loads when someone taps it, which keeps pages
+// fast and sends nothing to those platforms until then.
+//   size="featured"  big, at the top of /videos
+//   size="card"      grid and homepage
+import { formatPrice } from '../lib/format';
+import { lowestPrice } from '../lib/sanity/catalog';
+import { hasImage } from '../lib/sanity/image';
+import type { Bundle, Product, SocialPost } from '../lib/sanity/types';
+import { parseSocialUrl, platformName } from '../lib/social';
+import SanityImage from './SanityImage.astro';
+import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+  video: SocialPost;
+  itemsById: Map<string, Product | Bundle>;
+  size?: 'featured' | 'card';
+  headingLevel?: 'h2' | 'h3';
+  loading?: 'lazy' | 'eager';
+}
+
+const { video, itemsById, size = 'card', headingLevel = 'h3', loading = 'lazy' } = Astro.props;
+const parsed = parseSocialUrl(video.url)!;
+const featured = size === 'featured';
+const vertical = parsed.orientation === 'vertical';
+const Heading = headingLevel;
+
+// The box keeps one shape until played. Featured wide videos are 16:9;
+// everything else is a tall 4:5 card so the grid lines up.
+const posterAspect = featured && !vertical ? '16 / 9' : featured ? '9 / 16' : '4 / 5';
+// After tapping play, use the video's real shape.
+const playAspect = parsed.platform === 'youtube' && !vertical ? '16 / 9' : '9 / 16';
+
+const cover = hasImage(video.coverImage) ? video.coverImage : undefined;
+const shop = (video.relatedProductIds ?? [])
+  .map((id) => itemsById.get(id))
+  .filter((item): item is Product | Bundle => Boolean(item));
+const date = video.publishedAt
+  ? new Date(`${video.publishedAt}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  : undefined;
+---
+
+<article data-video data-platform={parsed.platform} class:list={['group/video', featured && vertical && 'mx-auto max-w-sm']}>
+  <div
+    class="relative overflow-hidden rounded-card bg-ink"
+    style={`aspect-ratio: ${posterAspect}`}
+    data-video-frame
+  >
+    <button
+      type="button"
+      data-video-play
+      data-embed={parsed.embedUrl}
+      data-aspect={playAspect}
+      data-title={`${video.title} (${platformName(parsed.platform)})`}
+      class="absolute inset-0 h-full w-full cursor-pointer text-left"
+      aria-label={`Play video: ${video.title}`}
+    >
+      {
+        cover ? (
+          <SanityImage
+            photo={cover}
+            alt=""
+            aspect={featured && !vertical ? 16 / 9 : featured ? 9 / 16 : 4 / 5}
+            widths={featured ? [640, 960, 1280, 1600] : [320, 480, 640, 800]}
+            sizes={featured ? '(min-width: 1024px) 1100px, 100vw' : '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw'}
+            loading={loading}
+            class="absolute inset-0 h-full w-full transition-transform duration-500 group-hover/video:scale-[1.03]"
+          />
+        ) : parsed.thumbnail ? (
+          <img
+            src={parsed.thumbnail}
+            alt=""
+            width="480"
+            height="360"
+            loading={loading}
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/video:scale-[1.03]"
+          />
+        ) : (
+          <span class="absolute inset-0 flex items-center justify-center text-glacier/50 [&_svg]:h-20 [&_svg]:w-20">
+            <SocialIcon name={parsed.platform} />
+          </span>
+        )
+      }
+      <span class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" aria-hidden="true"></span>
+
+      <!-- Platform label -->
+      <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-xs font-medium text-paper backdrop-blur">
+        <span class="[&_svg]:h-3.5 [&_svg]:w-3.5"><SocialIcon name={parsed.platform} /></span>
+        {platformName(parsed.platform)}
+      </span>
+
+      <!-- Play button -->
+      <span
+        class:list={[
+          'absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-paper/95 text-ink shadow-lg transition-transform duration-300 group-hover/video:scale-110',
+          featured ? 'h-20 w-20' : 'h-14 w-14',
+        ]}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" class:list={[featured ? 'h-8 w-8' : 'h-6 w-6', 'translate-x-0.5']}>
+          <path d="M8 5.5v13l10.5-6.5L8 5.5Z"></path>
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <div class:list={['mt-3', featured && 'sm:mt-5']}>
+    <p class="text-sm text-ink-soft">
+      {platformName(parsed.platform)}{date && <span> · {date}</span>}
+    </p>
+    <Heading class:list={['mt-1 leading-snug text-ink', featured ? 'text-3xl sm:text-4xl' : 'text-xl']}>{video.title}</Heading>
+    {video.caption && <p class:list={['mt-1.5 text-ink-soft', featured && 'text-lg']}>{video.caption}</p>}
+
+    <div class="mt-2 flex flex-wrap items-center gap-x-5">
+      {
+        shop.map((item) => (
+          <a
+            href={`/products/${item.slug}`}
+            class="inline-flex min-h-tap items-center gap-1.5 text-[15px] font-medium text-ink underline decoration-accent underline-offset-[5px] hover:decoration-ink"
+          >
+            {shop.length === 1 ? 'Shop this map' : `Shop ${item.name}`}
+            <span class="font-normal text-ink-soft">
+              · {formatPrice(item._type === 'bundle' ? item.price : lowestPrice(item))}
+            </span>
+          </a>
+        ))
+      }
+      <a
+        href={video.url}
+        target="_blank"
+        rel="noopener"
+        class="relative inline-flex min-h-tap items-center gap-1 text-[15px] text-ink-soft hover:text-ink hover:underline"
+      >
+        Watch on {platformName(parsed.platform)}
+        <span aria-hidden="true">↗</span>
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<script>
+  // Swap the cover for the real player when someone taps play.
+  document.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-video-play]');
+    if (!button) return;
+    const frame = button.closest<HTMLElement>('[data-video-frame]');
+    if (!frame || !button.dataset.embed) return;
+
+    const iframe = document.createElement('iframe');
+    iframe.src = button.dataset.embed;
+    iframe.title = button.dataset.title ?? 'Video';
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.className = 'absolute inset-0 h-full w-full border-0';
+
+    if (button.dataset.aspect) frame.style.aspectRatio = button.dataset.aspect;
+    button.replaceWith(iframe);
+    iframe.focus();
+  });
+</script>
