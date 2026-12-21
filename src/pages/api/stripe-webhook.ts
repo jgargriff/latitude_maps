@@ -5,12 +5,17 @@
 import type { APIRoute } from 'astro';
 import type Stripe from 'stripe';
 import { requireEnv } from '../../lib/server/env';
-import { recordOrder, retrieveFullSession } from '../../lib/server/orders';
+import { recordOrder, recordRefund, retrieveFullSession } from '../../lib/server/orders';
 import { getStripe } from '../../lib/server/stripe';
 
 export const prerender = false;
 
-const HANDLED: Stripe.Event.Type[] = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'];
+const HANDLED: Stripe.Event.Type[] = [
+  'checkout.session.completed',
+  'checkout.session.async_payment_succeeded',
+  // Refunds made in the Stripe dashboard update the order's status.
+  'charge.refunded',
+];
 
 export const POST: APIRoute = async ({ request }) => {
   const signature = request.headers.get('stripe-signature');
@@ -29,6 +34,17 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!HANDLED.includes(event.type)) {
     return new Response(JSON.stringify({ received: true, ignored: event.type }), { status: 200 });
+  }
+
+  if (event.type === 'charge.refunded') {
+    try {
+      const result = await recordRefund(event.data.object, new Date(event.created * 1000));
+      console.info('[stripe-webhook] refund', JSON.stringify(result));
+      return new Response(JSON.stringify({ received: true, ...result }), { status: 200 });
+    } catch (err) {
+      console.error('[stripe-webhook] failed to record refund', err);
+      return new Response('Could not record refund', { status: 500 });
+    }
   }
 
   try {

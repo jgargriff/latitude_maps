@@ -23,9 +23,11 @@ export const order = defineType({
       name: 'status',
       title: 'Status',
       type: 'string',
-      options: { list: ['paid', 'refunded'] },
-      description: 'Refunds are made in Stripe; check there for the latest status.',
+      options: { list: ['paid', 'partially refunded', 'refunded'] },
+      description: 'Updates automatically when you refund in Stripe (refunds are made in Stripe, not here).',
     }),
+    money('amountRefunded', 'Amount refunded (USD)'),
+    defineField({ name: 'refundedAt', title: 'Refunded on', type: 'datetime' }),
     defineField({ name: 'customerName', title: 'Customer name', type: 'string' }),
     defineField({ name: 'email', title: 'Email', type: 'string' }),
     defineField({ name: 'phone', title: 'Phone', type: 'string' }),
@@ -100,10 +102,12 @@ export const order = defineType({
       total: 'total',
       createdAt: 'createdAt',
       testMode: 'testMode',
+      status: 'status',
     },
-    prepare: ({ number, name, total, createdAt, testMode }) => ({
+    prepare: ({ number, name, total, createdAt, testMode, status }) => ({
       title: `${testMode ? '[TEST] ' : ''}${number ?? 'Order'} · ${name ?? 'Customer'}`,
       subtitle: [
+        status && status !== 'paid' ? status.toUpperCase() : null,
         typeof total === 'number' ? `$${total.toFixed(2)}` : null,
         createdAt ? new Date(createdAt).toLocaleDateString('en-US', { dateStyle: 'medium' }) : null,
       ]

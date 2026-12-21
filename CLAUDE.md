@@ -59,8 +59,13 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - `/api/checkout` ignores any price from the browser: `parseCartRequest` + `buildCheckout` in `src/lib/server/checkout.ts` fetch live prices/stock from Sanity. Stripe Checkout: automatic tax, US-only shipping, promo codes, tax_code txcd_99999999 on items and txcd_92010001 on shipping, payment methods from the Stripe dashboard.
 - Shipping rules come from the `siteSettings` singleton in Sanity (default $15 flat, free at $100+); defaults in `src/lib/shipping.ts` until it's published. Cart suggestion also lives in Site settings.
 - Webhook verifies the Stripe signature, then writes an `order` document with `_id` `orders.<sessionId>`. The `orders.` path keeps orders private in the public dataset. Needs SANITY_API_WRITE_TOKEN in Vercel. Receipts and sale notifications are Stripe dashboard email settings.
-- Env vars (Vercel): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SANITY_API_WRITE_TOKEN.
+- Refunds: the webhook also handles `charge.refunded` and sets the order's status to "partially refunded" or "refunded" with amount and date (`recordRefund` in `src/lib/server/orders.ts`). The Stripe event destination must include `charge.refunded`.
+- Env vars (Vercel): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SANITY_API_WRITE_TOKEN. The owner's Sanity token expires every 30 days; when orders stop appearing in the Studio, check that first.
 - The Sanity → Vercel rebuild webhook filter should include "siteSettings".
+
+## Owner requests to remember
+- At the end of the project, write a plain-language handbook (as a doc for the owner): where everything lives (GitHub, Vercel, Sanity, Stripe, newsletter, analytics), how and why the pieces connect, how to do common jobs (add a product, change shipping, renew the Sanity token, switch Stripe to live, point latitudemaps.com here), and ideas for future updates.
+- Testing notes: Stripe Tax registration still to set up and test (owner will do it from California).
 
 ## Ideas saved for later (from owner's inspiration screenshots)
 - Dropdown menus from the header (e.g. Shop by Region / Shop by Type); expandable sections in the mobile menu.
