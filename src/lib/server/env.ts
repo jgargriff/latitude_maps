@@ -2,7 +2,7 @@
 // Set them in Vercel → Project → Settings → Environment Variables,
 // and in your local .env file for testing on your computer.
 function read(name: string): string | undefined {
-  const value = process.env[name] ?? (import.meta.env as Record<string, string | undefined>)[name];
+  const value = process.env[name] ?? ((import.meta.env ?? {}) as Record<string, string | undefined>)[name];
   return value?.trim() || undefined;
 }
 

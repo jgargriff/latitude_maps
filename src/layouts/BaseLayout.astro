@@ -16,8 +16,8 @@ interface Props {
   /** Full address of the picture shown in link previews (1200×630). */
   image?: string;
   imageAlt?: string;
-  /** "product" on product pages, "website" everywhere else. */
-  type?: 'website' | 'product';
+  /** "product" on product pages, "article" on Field Notes posts, "website" everywhere else. */
+  type?: 'website' | 'product' | 'article';
   /** Structured data for Google (JSON-LD). One object or a list. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Keep this page out of search engines. */
@@ -74,6 +74,8 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="generator" content={Astro.generator} />
 
     {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
+    <link rel="alternate" type="application/rss+xml" title="Latitude Maps Field Notes" href="/field-notes/rss.xml" />
+    <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col antialiased">
     <a

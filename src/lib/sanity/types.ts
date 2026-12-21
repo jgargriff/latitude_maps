@@ -84,6 +84,33 @@ export interface Bundle {
   sortOrder?: number;
 }
 
+export interface PostImageBlock extends SanityPhoto {
+  _type: 'postImage';
+  _key: string;
+  caption?: string;
+  wide?: boolean;
+}
+
+export interface Post {
+  _id: string;
+  _updatedAt?: string;
+  title: string;
+  slug: string;
+  publishedAt: string;
+  excerpt?: string | null;
+  tags?: string[] | null;
+  coverImage?: SanityPhoto | null;
+  /** IDs of related products/bundles; look them up in the catalog. */
+  relatedProductIds?: string[] | null;
+  /** Rich text plus photos, videos and product cards. */
+  body?: (PortableTextBlock | PostImageBlock | { _type: 'videoEmbed'; _key: string; url: string; caption?: string } | {
+    _type: 'productCallout';
+    _key: string;
+    productId?: string;
+    note?: string;
+  })[] | null;
+}
+
 export interface SiteSettings extends ShippingSettings {
   /** ID of the product suggested inside the cart. */
   cartSuggestion?: string | null;
@@ -95,4 +122,6 @@ export interface Catalog {
   bundles: Bundle[];
   /** null until Site settings is published in the Studio. */
   settings: SiteSettings | null;
+  /** Published Field Notes, newest first. */
+  posts: Post[];
 }

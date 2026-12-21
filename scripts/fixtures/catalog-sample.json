@@ -391,5 +391,172 @@
   "shippingName": "Standard shipping",
   "shippingRate": 15,
   "freeShippingOver": 100
- }
+ },
+ "posts": [
+  {
+   "_id": "sample-post-1",
+   "_updatedAt": "2026-12-20T12:00:00Z",
+   "title": "SAMPLE: Printing the Rockies, layer by layer",
+   "slug": "sample-printing-the-rockies",
+   "publishedAt": "2026-12-18T15:00:00Z",
+   "excerpt": "A test post: how a Colorado map goes from elevation data to the finished relief on your wall.",
+   "tags": [
+    "Behind the scenes",
+    "How it's made"
+   ],
+   "coverImage": {
+    "alt": "Sample cover photo",
+    "asset": {
+     "_ref": "image-bfba6b84c510b2bb6a93689ce71321b0538b26b6-1086x994-png"
+    }
+   },
+   "relatedProductIds": [
+    "product-colorado",
+    "product-glacier-national-park"
+   ],
+   "body": [
+    {
+     "_key": "a",
+     "_type": "block",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_key": "as",
+       "_type": "span",
+       "marks": [],
+       "text": "Every map starts as numbers: millions of elevation points. This is a sample paragraph to check spacing and line length on phones and desktops."
+      }
+     ]
+    },
+    {
+     "_key": "b",
+     "_type": "block",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_key": "bs",
+       "_type": "span",
+       "marks": [],
+       "text": "From data to layers"
+      }
+     ]
+    },
+    {
+     "_key": "c",
+     "_type": "block",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_key": "cs",
+       "_type": "span",
+       "marks": [],
+       "text": "Here is some more text with enough words to see how a longer paragraph reads in the article layout, including how links and emphasis look."
+      }
+     ]
+    },
+    {
+     "_key": "img",
+     "_type": "postImage",
+     "alt": "Sample photo in the post",
+     "caption": "A sample caption under the photo.",
+     "asset": {
+      "_ref": "image-92db1fe3b392f6a1e8d17bfd2481e724f0fa2352-756x1204-png"
+     }
+    },
+    {
+     "_key": "vid",
+     "_type": "videoEmbed",
+     "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+     "caption": "Sample video"
+    },
+    {
+     "_key": "call",
+     "_type": "productCallout",
+     "productId": "product-colorado",
+     "note": "The map from this post"
+    },
+    {
+     "_key": "d",
+     "_type": "block",
+     "style": "blockquote",
+     "markDefs": [],
+     "children": [
+      {
+       "_key": "ds",
+       "_type": "span",
+       "marks": [],
+       "text": "A quote to see how it looks."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "_id": "sample-post-2",
+   "title": "SAMPLE: A weekend in Glacier",
+   "slug": "sample-weekend-in-glacier",
+   "publishedAt": "2026-12-10T15:00:00Z",
+   "excerpt": "A second test post to check the list and tag filter.",
+   "tags": [
+    "Trips"
+   ],
+   "coverImage": {
+    "alt": "Sample cover",
+    "asset": {
+     "_ref": "image-92db1fe3b392f6a1e8d17bfd2481e724f0fa2352-756x1204-png"
+    }
+   },
+   "body": [
+    {
+     "_key": "a",
+     "_type": "block",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_key": "as",
+       "_type": "span",
+       "marks": [],
+       "text": "Short sample post."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "_id": "sample-post-3",
+   "title": "SAMPLE: Why France is blue",
+   "slug": "sample-why-france-is-blue",
+   "publishedAt": "2026-12-01T15:00:00Z",
+   "excerpt": "A third test post.",
+   "tags": [
+    "Behind the scenes"
+   ],
+   "coverImage": {
+    "alt": "Sample cover",
+    "asset": {
+     "_ref": "image-a334de45ea674fb8587e2067c97ddd98a8d12eb0-1670x1204-png"
+    }
+   },
+   "body": [
+    {
+     "_key": "a",
+     "_type": "block",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_key": "as",
+       "_type": "span",
+       "marks": [],
+       "text": "Short sample post."
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }
