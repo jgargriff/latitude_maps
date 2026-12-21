@@ -63,6 +63,14 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - Env vars (Vercel): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SANITY_API_WRITE_TOKEN. The owner's Sanity token expires every 30 days; when orders stop appearing in the Studio, check that first.
 - The Sanity → Vercel rebuild webhook filter should include "siteSettings".
 
+## Field Notes & newsletter (built)
+- Sanity `post` schema (title, slug, publishedAt, coverImage, excerpt, body of type `postBody`, tags, relatedProducts). `postBody` = rich text + `postImage` + `videoEmbed` (YouTube/Vimeo via `src/lib/video.ts`, youtube-nocookie) + `productCallout`.
+- Posts load with `getCatalog()` (`posts`). Rendering in `src/lib/sanity/postBody.ts`; styles `.post-body`, `.post-figure`, `.post-product` in global.css.
+- Pages: /field-notes (tag chips filter client-side, ?tag=), /field-notes/[slug] (BlogPosting JSON-LD, Shop the story, newsletter card, older/newer), /field-notes/rss.xml (@astrojs/rss). Posts are in the sitemap.
+- Newsletter: every `NewsletterSignup` (variants section/footer/card) posts to `/api/newsletter` (server). Required consent checkbox, honeypot `website` field and a 1.5s too-fast check. Provider adapter in `src/lib/server/newsletter.ts` (Kit v4: create subscriber as inactive, then add to form → Kit sends its confirmation email). Env: NEWSLETTER_PROVIDER=kit, NEWSLETTER_API_KEY, NEWSLETTER_LIST_ID (form ID), optional NEWSLETTER_DOUBLE_OPT_IN=false.
+- Owner is on Kit's free Newsletter plan; cancel any Creator trial rather than letting it lapse.
+- Sanity → Vercel rebuild webhook filter must include "post".
+
 ## Owner requests to remember
 - At the end of the project, write a plain-language handbook (as a doc for the owner): where everything lives (GitHub, Vercel, Sanity, Stripe, newsletter, analytics), how and why the pieces connect, how to do common jobs (add a product, change shipping, renew the Sanity token, switch Stripe to live, point latitudemaps.com here), and ideas for future updates.
 - Testing notes: Stripe Tax registration still to set up and test (owner will do it from California).
