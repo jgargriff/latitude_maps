@@ -77,7 +77,7 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - `VideoCard.astro`: cover + play button; the YouTube (nocookie) / TikTok player v1 / Instagram embed iframe is only created on tap. "Shop this map" links per related product.
 - /videos: newest featured (or newest) at top, grid with platform chips. Homepage "Follow along": 3 newest, swipe row on phones.
 - Sanity → Vercel rebuild webhook filter must include "socialPost".
-- Footer/videos social profile links are still placeholders in `src/config/site.ts`.
+- Social profiles (in `src/config/site.ts`): instagram.com/latitudemaps, tiktok.com/@latitudemaps, youtube.com/@LatitudeMaps. Same phone videos on all three; owner plans to expand in 2027. Nevada and Arizona videos are the most popular (Nevada is the first featured test).
 
 ## Owner requests to remember
 - At the end of the project, write a plain-language handbook (as a doc for the owner): where everything lives (GitHub, Vercel, Sanity, Stripe, newsletter, analytics), how and why the pieces connect, how to do common jobs (add a product, change shipping, renew the Sanity token, switch Stripe to live, point latitudemaps.com here), and ideas for future updates.
