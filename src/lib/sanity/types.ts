@@ -3,6 +3,7 @@
 import type { PortableTextBlock } from '@portabletext/types';
 import type { ShippingSettings } from '../shipping';
 import type { Platform } from '../social';
+import type { WholesaleSettings } from '../wholesale';
 
 export interface SanityPhoto {
   _key?: string;
@@ -125,7 +126,7 @@ export interface SocialPost {
   relatedProductIds?: string[] | null;
 }
 
-export interface SiteSettings extends ShippingSettings {
+export interface SiteSettings extends ShippingSettings, WholesaleSettings {
   /** ID of the product suggested inside the cart. */
   cartSuggestion?: string | null;
 }

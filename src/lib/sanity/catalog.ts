@@ -48,7 +48,8 @@ const CATALOG_QUERY = /* groq */ `{
   },
   "settings": *[_id == "siteSettings"][0] {
     "cartSuggestion": cartSuggestion._ref,
-    shippingName, shippingRate, freeShippingOver, deliveryMinDays, deliveryMaxDays
+    shippingName, shippingRate, freeShippingOver, deliveryMinDays, deliveryMaxDays,
+    wholesaleDiscount, wholesaleOpeningMinimum, wholesaleReorderMinimum, wholesalePaymentTerms, wholesaleLeadTime
   }
 }`;
 

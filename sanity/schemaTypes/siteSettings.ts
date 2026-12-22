@@ -12,6 +12,7 @@ export const siteSettings = defineType({
   groups: [
     { name: 'cart', title: 'Cart', default: true },
     { name: 'shipping', title: 'Shipping' },
+    { name: 'wholesale', title: 'Wholesale' },
   ],
   fields: [
     defineField({
@@ -77,6 +78,54 @@ export const siteSettings = defineType({
             }
             return true;
           }),
+    }),
+
+    // ── Wholesale (shown on /wholesale and the line sheet) ──
+    defineField({
+      name: 'wholesaleDiscount',
+      title: 'Wholesale discount (% off the price)',
+      description:
+        'E.g. 50 means shops pay half the price. Used for any product without its own wholesale price, and shown on the Wholesale page.',
+      type: 'number',
+      group: 'wholesale',
+      initialValue: 50,
+      validation: (rule) => rule.min(0).max(90).precision(1),
+    }),
+    defineField({
+      name: 'wholesaleOpeningMinimum',
+      title: 'Opening order minimum (USD)',
+      description: 'The smallest first order, at wholesale prices, e.g. 250. Leave empty for no minimum.',
+      type: 'number',
+      group: 'wholesale',
+      initialValue: 250,
+      validation: (rule) => rule.min(0).precision(2),
+    }),
+    defineField({
+      name: 'wholesaleReorderMinimum',
+      title: 'Reorder minimum (USD)',
+      description: 'The smallest repeat order, e.g. 150. Leave empty for no minimum.',
+      type: 'number',
+      group: 'wholesale',
+      initialValue: 150,
+      validation: (rule) => rule.min(0).precision(2),
+    }),
+    defineField({
+      name: 'wholesalePaymentTerms',
+      title: 'Payment terms',
+      description: 'One or two plain sentences.',
+      type: 'text',
+      rows: 2,
+      group: 'wholesale',
+      initialValue: 'First order paid by card or bank transfer before it ships. Net 30 invoicing for repeat accounts.',
+    }),
+    defineField({
+      name: 'wholesaleLeadTime',
+      title: 'Lead time',
+      description: 'How long from order to shipping.',
+      type: 'text',
+      rows: 2,
+      group: 'wholesale',
+      initialValue: 'Made to order. Most orders ship in 2–3 weeks; large orders may take longer.',
     }),
   ],
   preview: { prepare: () => ({ title: 'Site settings' }) },

@@ -102,7 +102,8 @@
      "style": "normal"
     }
    ],
-   "materials": "PLA plastic"
+   "materials": "PLA plastic",
+   "sku": "LM-CO"
   },
   {
    "_type": "product",
@@ -196,7 +197,8 @@
      "style": "normal"
     }
    ],
-   "materials": "PLA Plastic"
+   "materials": "PLA Plastic",
+   "wholesalePrice": 45
   },
   {
    "_type": "product",
@@ -210,22 +212,26 @@
      "_key": "v1",
      "name": "Small (12 in)",
      "price": 80,
-     "inStock": true
+     "inStock": true,
+     "sku": "SAMPLE-S"
     },
     {
      "_key": "v2",
      "name": "Large (18 in)",
      "price": 120,
-     "inStock": true
+     "inStock": true,
+     "sku": "SAMPLE-L"
     },
     {
      "_key": "v3",
      "name": "XL (24 in)",
      "price": 150,
-     "inStock": false
+     "inStock": false,
+     "sku": "SAMPLE-XL",
+     "wholesalePrice": 70
     }
    ],
-   "dimensions": "12 \u00d7 9 in",
+   "dimensions": "12 × 9 in",
    "_id": "sample-variants",
    "name": "SAMPLE Oregon (test only)",
    "slug": "sample-oregon-test",
@@ -390,7 +396,10 @@
   "cartSuggestion": "product-colorado",
   "shippingName": "Standard shipping",
   "shippingRate": 15,
-  "freeShippingOver": 100
+  "freeShippingOver": 100,
+  "wholesaleDiscount": 50,
+  "wholesaleOpeningMinimum": 250,
+  "wholesaleReorderMinimum": 150
  },
  "posts": [
   {

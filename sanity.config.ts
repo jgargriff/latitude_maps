@@ -23,6 +23,7 @@ export default defineConfig({
     // Site settings can't be deleted or duplicated; orders can't be duplicated.
     actions: (prev, { schemaType }) => {
       if (schemaType === 'siteSettings') return prev.filter((a) => !['delete', 'duplicate', 'unpublish'].includes(a.action ?? ''));
+      if (schemaType === 'inquiry') return prev.filter((a) => !['duplicate'].includes(a.action ?? ''));
       if (schemaType === 'order') return prev.filter((a) => !['duplicate', 'publish', 'unpublish'].includes(a.action ?? ''));
       return prev;
     },
@@ -30,10 +31,10 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // "New product" opened from inside a category starts with that category filled in.
-    // Orders are created by the shop and there's only one Site settings page,
+    // Orders and wholesale inquiries are created by the site and there's only one Site settings page,
     // so neither appears in the "Create new" menu.
     templates: (prev) => [
-      ...prev.filter((t) => !['siteSettings', 'order'].includes(t.schemaType)),
+      ...prev.filter((t) => !['siteSettings', 'order', 'inquiry'].includes(t.schemaType)),
       {
         id: 'product-in-category',
         title: 'Product in this category',

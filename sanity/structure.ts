@@ -2,6 +2,7 @@
 import { BasketIcon } from '@sanity/icons/Basket';
 import { CogIcon } from '@sanity/icons/Cog';
 import { ComponentIcon } from '@sanity/icons/Component';
+import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 import { PlayIcon } from '@sanity/icons/Play';
 import { PackageIcon } from '@sanity/icons/Package';
@@ -109,6 +110,20 @@ export const structure: StructureResolver = (S) =>
             .schemaType('order')
             .filter('_type == "order"')
             .defaultOrdering([{ field: 'createdAt', direction: 'desc' }])
+            .canHandleIntent(() => false),
+        ),
+      // Sent from the form on /wholesale. Private: stored under "inquiries.".
+      S.listItem()
+        .title('Wholesale inquiries')
+        .id('inquiries')
+        .icon(EnvelopeIcon)
+        .child(
+          S.documentList()
+            .title('Wholesale inquiries')
+            .apiVersion(apiVersion)
+            .schemaType('inquiry')
+            .filter('_type == "inquiry"')
+            .defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
             .canHandleIntent(() => false),
         ),
       // There's only ever one Site settings page.

@@ -65,6 +65,22 @@ export const product = defineType({
         }),
     }),
     defineField({
+      name: 'wholesalePrice',
+      title: 'Wholesale price in USD',
+      description:
+        'Optional. What shops pay, shown only on the password-protected wholesale line sheet. Leave empty to use the wholesale discount from Site settings (e.g. 50% off the price).',
+      type: 'number',
+      group: 'basics',
+      validation: (rule) =>
+        rule.min(0).precision(2).custom((value, context) => {
+          const price = (context.document as { price?: number } | undefined)?.price;
+          if (typeof value === 'number' && typeof price === 'number' && value >= price) {
+            return 'The wholesale price should be lower than the price.';
+          }
+          return true;
+        }),
+    }),
+    defineField({
       name: 'inStock',
       title: 'In stock',
       description: 'Turn off to show "Sold out" and stop people buying it.',
@@ -112,6 +128,14 @@ export const product = defineType({
       group: 'details',
     }),
     defineField({
+      name: 'sku',
+      title: 'SKU',
+      description:
+        'Optional stock code, shown on the wholesale line sheet, e.g. "LM-CO-12". If the product has sizes or options, give each option its own SKU instead.',
+      type: 'string',
+      group: 'details',
+    }),
+    defineField({
       name: 'materials',
       title: 'Materials',
       description: 'E.g. "PLA plastic, printed in layers; walnut stand".',
@@ -154,6 +178,20 @@ export const product = defineType({
               validation: (rule) => rule.min(0).precision(2),
             }),
             defineField({
+              name: 'wholesalePrice',
+              title: 'Wholesale price in USD',
+              description: 'Optional. Leave empty to use the wholesale discount from Site settings.',
+              type: 'number',
+              validation: (rule) =>
+                rule.min(0).precision(2).custom((value, context) => {
+                  const price = (context.parent as { price?: number } | undefined)?.price;
+                  if (typeof value === 'number' && typeof price === 'number' && value >= price) {
+                    return 'The wholesale price should be lower than the price.';
+                  }
+                  return true;
+                }),
+            }),
+            defineField({
               name: 'inStock',
               title: 'In stock',
               type: 'boolean',
@@ -162,7 +200,7 @@ export const product = defineType({
             defineField({
               name: 'sku',
               title: 'SKU',
-              description: 'Optional stock code for your own records.',
+              description: 'Optional stock code, shown on the wholesale line sheet.',
               type: 'string',
             }),
           ],
