@@ -79,10 +79,17 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - Sanity → Vercel rebuild webhook filter must include "socialPost".
 - Social profiles (in `src/config/site.ts`): instagram.com/latitudemaps, tiktok.com/@latitudemaps, youtube.com/@LatitudeMaps. Same phone videos on all three; owner plans to expand in 2027. Nevada and Arizona videos are the most popular (Nevada is the first featured test).
 
+## Wholesale (built)
+- /wholesale: audiences, reasons, terms, FAQ, inquiry form. Words in `src/config/wholesale.ts`; terms (discount %, opening/reorder minimums, payment terms, lead time) in Site settings → Wholesale tab, defaults in `src/lib/wholesale.ts`.
+- Products: optional `wholesalePrice` (product and each variant) and product-level `sku`. Empty wholesale price = price × (1 − discount). Wholesale prices are NOT in the public catalog query, but the dataset is public, so they're readable via the API (told the owner; fix later = private dataset + read token).
+- Inquiry form → `/api/wholesale-inquiry` (server): honeypot `fax`, 3s too-fast check, emails via Resend REST (`RESEND_API_KEY`, `WHOLESALE_NOTIFY_EMAIL`, optional `WHOLESALE_FROM_EMAIL`, default onboarding@resend.dev) and saves `inquiry` doc `inquiries.<uuid>` (private, liveEdit, only status/notes editable). Succeeds if either works. Code in `src/lib/server/wholesale.ts`.
+- /wholesale/line-sheet (server, noindex): password from `WHOLESALE_LINE_SHEET_PASSWORD`; HttpOnly cookie `lm_line_sheet` = HMAC of the password (path /wholesale, 30 days; changing the password signs everyone out). Live Sanity query per visit. /wholesale/line-sheet.pdf built with pdf-lib in `src/lib/server/lineSheetPdf.ts` (Sanity thumbnails as JPEG).
+- Owner guide: `docs/wholesale.md` (Resend setup, Stripe Invoicing with net terms, resale certificates + Stripe customer tax status Exempt).
+
 ## Owner requests to remember
 - At the end of the project, write a plain-language handbook (as a doc for the owner): where everything lives (GitHub, Vercel, Sanity, Stripe, newsletter, analytics), how and why the pieces connect, how to do common jobs (add a product, change shipping, renew the Sanity token, switch Stripe to live, point latitudemaps.com here), and ideas for future updates.
 - Testing notes: Stripe Tax registration still to set up and test (owner will do it from California).
-- Launch checklist additions: change Kit's "after confirming, redirect to" to https://latitudemaps.com/newsletter/confirmed; set Kit's From address to an @latitudemaps.com email and verify the domain in Kit. Owner plans a test Field Note later.
+- Launch checklist additions: Nevada and Arizona products (with new photos) must be added before launch; owner won't launch until they're up. Verify latitudemaps.com in Resend and set WHOLESALE_FROM_EMAIL. Change Kit's "after confirming, redirect to" to https://latitudemaps.com/newsletter/confirmed; set Kit's From address to an @latitudemaps.com email and verify the domain in Kit. Owner plans a test Field Note later.
 
 ## Ideas saved for later (from owner's inspiration screenshots)
 - Dropdown menus from the header (e.g. Shop by Region / Shop by Type); expandable sections in the mobile menu.
