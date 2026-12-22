@@ -1,0 +1,200 @@
+---
+// /wholesale/line-sheet: password-protected product list with wholesale
+// prices, for approved shops. The password is WHOLESALE_LINE_SHEET_PASSWORD
+// in Vercel. Changing it signs everyone out; send shops the new one.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import SanityImage from '../../components/SanityImage.astro';
+import { formatPrice } from '../../lib/format';
+import {
+  getLineSheet,
+  hasLineSheetAccess,
+  LINE_SHEET_COOKIE,
+  LINE_SHEET_COOKIE_DAYS,
+  lineSheetPassword,
+  lineSheetToken,
+  passwordMatches,
+} from '../../lib/server/wholesale';
+
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+
+const password = lineSheetPassword();
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  if (form?.get('action') === 'signout') {
+    Astro.cookies.delete(LINE_SHEET_COOKIE, { path: '/wholesale' });
+    return Astro.redirect('/wholesale/line-sheet', 303);
+  }
+  const attempt = String(form?.get('password') ?? '');
+  if (password && passwordMatches(attempt)) {
+    Astro.cookies.set(LINE_SHEET_COOKIE, lineSheetToken(password), {
+      httpOnly: true,
+      secure: Astro.url.protocol === 'https:',
+      sameSite: 'lax',
+      path: '/wholesale',
+      maxAge: 60 * 60 * 24 * LINE_SHEET_COOKIE_DAYS,
+    });
+    return Astro.redirect('/wholesale/line-sheet', 303);
+  }
+  // A short pause makes guessing passwords slow.
+  await new Promise((r) => setTimeout(r, 800));
+  Astro.response.status = 401;
+  error = password ? 'That password didn’t work. Check it and try again.' : 'The line sheet isn’t switched on yet.';
+}
+
+const access = hasLineSheetAccess(Astro.cookies.get(LINE_SHEET_COOKIE)?.value);
+const sheet = access ? await getLineSheet() : null;
+const t = sheet?.terms;
+const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' });
+---
+
+<BaseLayout title="Wholesale line sheet" description="Wholesale prices for approved Latitude Maps stockists." noindex>
+  {
+    !sheet ? (
+      <section class="mx-auto max-w-md px-gutter py-section sm:px-8">
+        <p class="eyebrow text-accent-text">Wholesale</p>
+        <h1 class="mt-2 text-4xl leading-tight text-ink">Line sheet</h1>
+        <p class="mt-3 text-ink-soft">
+          For approved stockists. Enter the password from your welcome email to see wholesale prices.
+        </p>
+        <form method="post" class="mt-6">
+          <label for="ls-password" class="block text-[15px] font-medium text-ink">Password</label>
+          <input
+            id="ls-password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? 'ls-error' : undefined}
+            class="mt-1.5 block w-full min-h-tap rounded-card border border-ink/20 bg-white px-4 text-base text-ink focus:border-ink focus:outline-none aria-[invalid=true]:border-error"
+          />
+          {error && (
+            <p id="ls-error" class="mt-2 text-[15px] text-error" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" size="lg" class="mt-5 w-full">
+            View line sheet
+          </Button>
+        </form>
+        <p class="mt-6 text-[15px] text-ink-soft">
+          Not a stockist yet?{' '}
+          <a href="/wholesale#apply" class="inline-flex min-h-tap items-center text-accent-text underline underline-offset-2">
+            Apply for wholesale
+          </a>
+        </p>
+      </section>
+    ) : (
+      <section class="mx-auto max-w-site px-gutter pb-section pt-10 sm:px-8 sm:pt-14">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="eyebrow text-accent-text">Wholesale · {today}</p>
+            <h1 class="mt-2 text-4xl leading-tight text-ink sm:text-5xl">Line sheet</h1>
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button href="/wholesale/line-sheet.pdf" size="lg" download>
+              Download PDF
+            </Button>
+            <form method="post">
+              <input type="hidden" name="action" value="signout" />
+              <button type="submit" class="min-h-tap w-full px-3 text-[15px] text-ink-soft underline underline-offset-2 hover:text-ink">
+                Sign out
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <dl class="mt-8 grid gap-x-8 gap-y-3 rounded-card bg-linen/70 p-5 text-[15px] sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <dt class="text-ink-soft">Wholesale pricing</dt>
+            <dd class="text-ink">{t!.discount}% off retail</dd>
+          </div>
+          <div>
+            <dt class="text-ink-soft">Opening order</dt>
+            <dd class="text-ink">{t!.openingMinimum ? `${formatPrice(t!.openingMinimum)} minimum` : 'No minimum'}</dd>
+          </div>
+          <div>
+            <dt class="text-ink-soft">Reorders</dt>
+            <dd class="text-ink">{t!.reorderMinimum ? `${formatPrice(t!.reorderMinimum)} minimum` : 'No minimum'}</dd>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-1">
+            <dt class="text-ink-soft">Payment</dt>
+            <dd class="text-ink">{t!.paymentTerms}</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-ink-soft">Lead time</dt>
+            <dd class="text-ink">{t!.leadTime}</dd>
+          </div>
+        </dl>
+
+        {sheet.rowCount === 0 && <p class="mt-10 text-ink-soft">No products are published yet.</p>}
+
+        {sheet.groups.map((group) => (
+          <div class="mt-10">
+            <h2 class="text-2xl text-ink">{group.category}</h2>
+            <table class="mt-3 w-full table-fixed border-collapse text-left">
+              <caption class="sr-only">{group.category}: retail and wholesale prices</caption>
+              <thead class="border-b border-ink/30 text-xs uppercase tracking-wider text-ink-soft">
+                <tr>
+                  <th scope="col" class="w-16 py-2 pr-3 sm:w-20">
+                    <span class="sr-only">Photo</span>
+                  </th>
+                  <th scope="col" class="py-2 pr-3 font-medium">Product</th>
+                  <th scope="col" class="hidden w-40 py-2 pr-3 font-medium md:table-cell">SKU</th>
+                  <th scope="col" class="w-16 py-2 pr-3 text-right font-medium sm:w-28">Retail</th>
+                  <th scope="col" class="w-[5.5rem] py-2 text-right font-medium sm:w-32">Wholesale</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.rows.map((row) => (
+                  <tr class="border-b border-ink/10 align-middle">
+                    <td class="py-3 pr-3">
+                      <SanityImage
+                        photo={row.photo}
+                        alt=""
+                        widths={[96, 160]}
+                        sizes="(min-width: 640px) 64px, 52px"
+                        aspect={1}
+                        class="line-thumb h-13 w-13 rounded-md sm:h-16 sm:w-16"
+                      />
+                    </td>
+                    <th scope="row" class="py-3 pr-3 text-left font-normal">
+                      <a href={`/products/${row.slug}`} class="font-medium text-ink hover:underline">
+                        {row.productName}
+                      </a>
+                      {row.option && <span class="block text-sm text-ink-soft">{row.option}</span>}
+                      {!row.option && row.dimensions && <span class="block text-sm text-ink-soft">{row.dimensions}</span>}
+                      {!row.inStock && <span class="block text-sm text-error">Currently unavailable</span>}
+                      <span class="block text-sm text-ink-soft md:hidden">{row.sku ? `SKU ${row.sku}` : ''}</span>
+                    </th>
+                    <td class="hidden py-3 pr-3 text-[15px] text-ink md:table-cell">{row.sku ?? <span class="text-ink-soft">—</span>}</td>
+                    <td class="py-3 pr-3 text-right text-[15px] text-ink-soft">{formatPrice(row.retail)}</td>
+                    <td class="py-3 text-right text-base font-semibold text-ink">{formatPrice(row.wholesale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+
+        <p class="mt-8 text-sm text-ink-soft">
+          Prices in USD. Retail prices are suggested. Wholesale orders ship at cost. To order, reply to your welcome email with
+          the products and quantities you’d like and we’ll send an invoice.
+        </p>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Tiny thumbnails: show the placeholder's map pattern without its "Photo coming soon" words. */
+  :global(.line-thumb .eyebrow) {
+    display: none;
+  }
+</style>
