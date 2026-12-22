@@ -558,5 +558,67 @@
     }
    ]
   }
+ ],
+ "socialPosts": [
+  {
+   "_id": "sample-v1",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "title": "SAMPLE: Printing Colorado in 60 seconds",
+   "caption": "Test video: a timelapse of a full print.",
+   "publishedAt": "2026-12-19",
+   "featured": true,
+   "coverImage": {
+    "alt": "",
+    "asset": {
+     "_ref": "image-bfba6b84c510b2bb6a93689ce71321b0538b26b6-1086x994-png"
+    }
+   },
+   "relatedProductIds": [
+    "product-colorado"
+   ]
+  },
+  {
+   "_id": "sample-v2",
+   "platform": "tiktok",
+   "url": "https://www.tiktok.com/@latitudemaps/video/7311234567890123456",
+   "title": "SAMPLE: Unboxing Glacier",
+   "caption": "Test TikTok with a cover photo.",
+   "publishedAt": "2026-12-15",
+   "featured": false,
+   "coverImage": {
+    "alt": "",
+    "asset": {
+     "_ref": "image-92db1fe3b392f6a1e8d17bfd2481e724f0fa2352-756x1204-png"
+    }
+   },
+   "relatedProductIds": [
+    "product-glacier-national-park",
+    "product-colorado"
+   ]
+  },
+  {
+   "_id": "sample-v3",
+   "platform": "instagram",
+   "url": "https://www.instagram.com/reel/C1a2B3c4D5e/",
+   "title": "SAMPLE: Light across the Alps",
+   "caption": "Test Instagram reel without a cover photo.",
+   "publishedAt": "2026-12-10",
+   "featured": false
+  },
+  {
+   "_id": "sample-v4",
+   "platform": "youtube",
+   "url": "https://youtu.be/abcDEF12345",
+   "title": "SAMPLE: How we pick colors",
+   "publishedAt": "2026-12-05"
+  },
+  {
+   "_id": "sample-bad",
+   "platform": "tiktok",
+   "url": "https://vm.tiktok.com/ZMabc/",
+   "title": "SAMPLE: bad link (should be hidden)",
+   "publishedAt": "2026-12-01"
+  }
  ]
 }

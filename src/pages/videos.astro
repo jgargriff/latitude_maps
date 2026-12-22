@@ -1,8 +1,122 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// /videos: featured video at the top, then everything else in a grid you can
+// filter by platform. Videos are added in the Studio under "Videos".
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoCard from '../components/VideoCard.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { socialLinks } from '../config/site';
+import { getCatalog } from '../lib/sanity/catalog';
+import { breadcrumbJsonLd } from '../lib/seo';
+import { PLATFORMS, parseSocialUrl } from '../lib/social';
+
+const { socialPosts, products, bundles } = await getCatalog();
+const itemsById = new Map([...products, ...bundles].map((item) => [item._id, item]));
+
+// Newest featured video, or simply the newest one.
+const featured = socialPosts.find((v) => v.featured) ?? socialPosts[0];
+const rest = socialPosts.filter((v) => v !== featured);
+const platformsUsed = PLATFORMS.filter((p) => rest.some((v) => parseSocialUrl(v.url)?.platform === p.value));
 ---
 
-<PlaceholderPage
+<BaseLayout
   title="Videos"
-  intro="Watch maps come to life, from first layer to finished relief."
-/>
+  description="Watch Latitude Maps relief maps come to life, from first layer to finished map, on YouTube, TikTok and Instagram."
+  jsonLd={breadcrumbJsonLd([
+    { name: 'Home', url: new URL('/', Astro.site).href },
+    { name: 'Videos', url: new URL('/videos', Astro.site).href },
+  ])}
+>
+  <section class="mx-auto max-w-site px-gutter pb-8 pt-10 sm:px-8 sm:pt-14">
+    <p class="eyebrow text-accent-text">Watch</p>
+    <h1 class="mt-2 text-4xl leading-tight text-ink sm:text-5xl">Videos</h1>
+    <p class="mt-3 max-w-xl text-lg text-ink-soft">Maps coming to life, from the first layer to the finished relief.</p>
+    <ul class="-ml-3 mt-4 flex items-center" aria-label="Follow along">
+      {
+        socialLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex min-h-tap items-center gap-2 rounded-full px-3 text-[15px] text-ink hover:bg-linen"
+            >
+              <SocialIcon name={link.icon} />
+              {link.label}
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    !featured ? (
+      <section class="mx-auto max-w-md px-gutter pb-section pt-8 text-center sm:px-8">
+        <p class="font-serif text-2xl text-ink">Videos are on their way.</p>
+        <p class="mt-2 text-ink-soft">Follow along on the links above in the meantime.</p>
+      </section>
+    ) : (
+      <>
+        <section class="mx-auto max-w-[70rem] px-gutter pb-section sm:px-8" aria-label="Featured video">
+          <VideoCard video={featured} itemsById={itemsById} size="featured" headingLevel="h2" loading="eager" />
+        </section>
+
+        {rest.length > 0 && (
+          <section class="border-t border-ink/10" aria-labelledby="more-videos">
+            <div class="mx-auto max-w-site px-gutter py-section sm:px-8">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <h2 id="more-videos" class="text-3xl text-ink">More videos</h2>
+                {platformsUsed.length > 1 && (
+                  <nav aria-label="Filter by platform" class="-mx-gutter overflow-x-auto px-gutter sm:mx-0 sm:px-0">
+                    <ul class="flex gap-2 whitespace-nowrap py-1">
+                      <li>
+                        <button type="button" data-platform-chip="" aria-pressed="true" class="chip">
+                          All
+                        </button>
+                      </li>
+                      {platformsUsed.map((p) => (
+                        <li>
+                          <button type="button" data-platform-chip={p.value} aria-pressed="false" class="chip">
+                            {p.title}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                )}
+              </div>
+              <ul class="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {rest.map((video) => (
+                  <li data-video-item data-platform={parseSocialUrl(video.url)?.platform}>
+                    <VideoCard video={video} itemsById={itemsById} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+      </>
+    )
+  }
+</BaseLayout>
+
+<style>
+  @reference "../styles/global.css";
+  .chip {
+    @apply inline-flex min-h-tap items-center rounded-full border border-ink/15 px-4 text-[15px] text-ink transition-colors hover:border-ink;
+  }
+  .chip[aria-pressed='true'] {
+    @apply border-ink bg-ink text-paper;
+  }
+</style>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-platform-chip]')];
+  const items = [...document.querySelectorAll<HTMLElement>('[data-video-item]')];
+  const show = (platform: string) => {
+    items.forEach((item) => (item.hidden = Boolean(platform) && item.dataset.platform !== platform));
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String((chip.dataset.platformChip ?? '') === platform)));
+  };
+  chips.forEach((chip) => chip.addEventListener('click', () => show(chip.dataset.platformChip ?? '')));
+</script>

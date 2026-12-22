@@ -71,9 +71,18 @@ Current prices range $10 (magnet) to $150 (large maps). Bundles are sold as thei
 - Owner is on Kit's free Newsletter plan; cancel any Creator trial rather than letting it lapse.
 - Sanity → Vercel rebuild webhook filter must include "post".
 
+## Videos (built)
+- Sanity `socialPost` ("Video" in the Studio): platform (youtube/tiktok/instagram), url, title, caption, publishedAt (date), featured, coverImage (optional; YouTube thumbnails are automatic), relatedProducts (max 3).
+- Link parsing in `src/lib/social.ts` (`parseSocialUrl`, `socialUrlProblem` used by Studio validation). TikTok needs the full /video/<id> link (short vm.tiktok.com links can't be resolved). Unplayable links are dropped from the catalog.
+- `VideoCard.astro`: cover + play button; the YouTube (nocookie) / TikTok player v1 / Instagram embed iframe is only created on tap. "Shop this map" links per related product.
+- /videos: newest featured (or newest) at top, grid with platform chips. Homepage "Follow along": 3 newest, swipe row on phones.
+- Sanity → Vercel rebuild webhook filter must include "socialPost".
+- Footer/videos social profile links are still placeholders in `src/config/site.ts`.
+
 ## Owner requests to remember
 - At the end of the project, write a plain-language handbook (as a doc for the owner): where everything lives (GitHub, Vercel, Sanity, Stripe, newsletter, analytics), how and why the pieces connect, how to do common jobs (add a product, change shipping, renew the Sanity token, switch Stripe to live, point latitudemaps.com here), and ideas for future updates.
 - Testing notes: Stripe Tax registration still to set up and test (owner will do it from California).
+- Launch checklist additions: change Kit's "after confirming, redirect to" to https://latitudemaps.com/newsletter/confirmed; set Kit's From address to an @latitudemaps.com email and verify the domain in Kit. Owner plans a test Field Note later.
 
 ## Ideas saved for later (from owner's inspiration screenshots)
 - Dropdown menus from the header (e.g. Shop by Region / Shop by Type); expandable sections in the mobile menu.
