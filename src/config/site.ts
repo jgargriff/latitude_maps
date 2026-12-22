@@ -25,11 +25,11 @@ export const shippingNote = {
   link: { label: 'Shipping & returns', href: '/shipping-returns' },
 };
 
-// TODO: replace with the real Latitude Maps profile addresses.
+// Latitude Maps social profiles (footer and Videos page).
 export const socialLinks = [
-  { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },
-  { label: 'TikTok', href: 'https://www.tiktok.com/', icon: 'tiktok' },
-  { label: 'YouTube', href: 'https://www.youtube.com/', icon: 'youtube' },
+  { label: 'Instagram', href: 'https://www.instagram.com/latitudemaps/', icon: 'instagram' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@latitudemaps', icon: 'tiktok' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@LatitudeMaps', icon: 'youtube' },
 ] as const;
 
 export const footerLinks = {
